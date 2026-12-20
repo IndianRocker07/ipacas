@@ -1,0 +1,1656 @@
+{
+  "info": {
+    "_postman_id": "9f3b2c4e-6d81-4a7e-b2c9-1a5e7d9f3c21",
+    "name": "IPACAS - Insurance Policy and Claims Administration System",
+    "description": "Complete Postman Collection v2.1.0 for the Insurance Policy and Claims Administration System (IPACAS) REST API.\n\nIncludes CRUD operations for all 5 domain resources (Customers, Insurance Products, Policies, Claims, Claim Documents), the Dashboard summary endpoint, and Negative & Business Rule verification requests.\n\nSetup:\n1. Ensure MySQL 8 is running with `database/schema.sql` and `database/sample-data.sql` loaded into `ipacas_db`.\n2. Start the Spring Boot backend on `http://localhost:8080`.\n3. Import this collection into Postman. `baseUrl` defaults to `http://localhost:8080/api`.\n\nSeeded Reference IDs (from `database/sample-data.sql`):\n- `customerId = 1` (CUST-1001, Amara Okafor)\n- `productId = 1` (PROD-AUTO-01, Comprehensive Auto Shield, active)\n- `policyId = 1` (POL-2026-000101, ACTIVE, has claim CLM-2026-000201 — used for 409 delete guard test)\n- `claimPolicyId = 3` (POL-2026-000103, ACTIVE, 2026-02-01..2027-01-31, sumInsured 250000.00)\n- `claimId = 1` (CLM-2026-000201, APPROVED)\n- `documentId = 1` (Repair Estimate, VERIFIED)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "policyId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "claimPolicyId",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "claimId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "documentId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdCustomerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdPolicyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdRenewedPolicyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdClaimId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdDocumentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Dashboard",
+      "description": "Aggregated KPIs and summary metrics for the IPACAS dashboard.",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Dashboard summary contains expected KPI fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('totalCustomers');",
+                  "    pm.expect(json).to.have.property('totalProducts');",
+                  "    pm.expect(json).to.have.property('totalPolicies');",
+                  "    pm.expect(json).to.have.property('totalClaims');",
+                  "    pm.expect(json).to.have.property('pendingDocumentsCount');",
+                  "    pm.expect(json).to.have.property('policiesByStatus');",
+                  "    pm.expect(json).to.have.property('claimsByStatus');",
+                  "    pm.expect(json).to.have.property('documentsByStatus');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            },
+            "description": "Returns summary statistics, status breakdowns, recent claims, pending documents, and expiring policies."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Customers",
+      "description": "CRUD operations and search for policyholder customers.",
+      "item": [
+        {
+          "name": "List All Customers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is an array of customers', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            },
+            "description": "Retrieves all customers."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Customers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Search matches seeded customer Amara Okafor', function () {",
+                  "    const list = pm.response.json();",
+                  "    pm.expect(list).to.be.an('array');",
+                  "    pm.expect(list.some(c => c.fullName.includes('Amara'))).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers?search=Amara",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Amara",
+                  "description": "Matches customer name, code, or email"
+                }
+              ]
+            },
+            "description": "Searches customers by query text."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response includes customer fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('customerId');",
+                  "    pm.expect(json).to.have.property('customerCode');",
+                  "    pm.expect(json).to.have.property('fullName');",
+                  "    pm.expect(json).to.have.property('email');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerId}}"
+              ]
+            },
+            "description": "Retrieves a single customer by `customerId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Customer created with expected code and email', function () {",
+                  "    pm.expect(json.customerCode).to.eql('CUST-PM-001');",
+                  "    pm.expect(json.email).to.eql('rohan.kulkarni.pm@example.com');",
+                  "    pm.expect(json.customerId).to.be.a('number');",
+                  "});",
+                  "if (json.customerId !== undefined) {",
+                  "    pm.collectionVariables.set('createdCustomerId', json.customerId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-PM-001\",\n  \"fullName\": \"Rohan Kulkarni\",\n  \"dateOfBirth\": \"1991-06-18\",\n  \"phone\": \"+1-206-555-0199\",\n  \"email\": \"rohan.kulkarni.pm@example.com\",\n  \"address\": \"421 Pine Street, Suite 300, Seattle, WA 98101, USA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            },
+            "description": "Creates a new customer and saves the returned `customerId` into `createdCustomerId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Customer phone and address updated', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.phone).to.eql('+1-206-555-0188');",
+                  "    pm.expect(json.address).to.include('Portland');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-PM-001\",\n  \"fullName\": \"Rohan Kulkarni\",\n  \"dateOfBirth\": \"1991-06-18\",\n  \"phone\": \"+1-206-555-0188\",\n  \"email\": \"rohan.kulkarni.pm@example.com\",\n  \"address\": \"1800 NW Couch St, Portland, OR 97209, USA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{createdCustomerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{createdCustomerId}}"
+              ]
+            },
+            "description": "Updates the customer created by `Create Customer`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{createdCustomerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{createdCustomerId}}"
+              ]
+            },
+            "description": "Deletes the customer created by `Create Customer` (fails with 409 Conflict if linked policies exist)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Insurance Products",
+      "description": "CRUD operations and active/inactive status toggle for insurance products.",
+      "item": [
+        {
+          "name": "List All Insurance Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is an array of products', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/insurance-products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "insurance-products"
+              ]
+            },
+            "description": "Retrieves all insurance products. Optional query params: `search`, `active`, `insuranceType`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Insurance Product By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response includes product fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('productId');",
+                  "    pm.expect(json).to.have.property('productCode');",
+                  "    pm.expect(json).to.have.property('productName');",
+                  "    pm.expect(json).to.have.property('basePremium');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/insurance-products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "insurance-products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Retrieves a single insurance product by `productId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Insurance Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Product created as active', function () {",
+                  "    pm.expect(json.productCode).to.eql('PROD-PM-001');",
+                  "    pm.expect(json.active).to.eql(true);",
+                  "    pm.expect(json.productId).to.be.a('number');",
+                  "});",
+                  "if (json.productId !== undefined) {",
+                  "    pm.collectionVariables.set('createdProductId', json.productId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"PROD-PM-001\",\n  \"productName\": \"Comprehensive Health Shield Plus\",\n  \"insuranceType\": \"HEALTH\",\n  \"description\": \"Individual and family health plan covering hospitalisation, day-care procedures, and diagnostics.\",\n  \"basePremium\": 1450.00,\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/insurance-products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "insurance-products"
+              ]
+            },
+            "description": "Creates a new insurance product and stores the returned `productId` in `createdProductId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Insurance Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Product basePremium updated', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(Number(json.basePremium)).to.eql(1525);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"PROD-PM-001\",\n  \"productName\": \"Comprehensive Health Shield Plus (Revised)\",\n  \"insuranceType\": \"HEALTH\",\n  \"description\": \"Updated health plan with expanded day-care and annual preventive check-up coverage.\",\n  \"basePremium\": 1525.00,\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/insurance-products/{{createdProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "insurance-products",
+                "{{createdProductId}}"
+              ]
+            },
+            "description": "Updates the insurance product created by `Create Insurance Product`."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Insurance Product Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Product marked inactive', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.active).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/insurance-products/{{createdProductId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "insurance-products",
+                "{{createdProductId}}",
+                "status"
+              ]
+            },
+            "description": "Activates or deactivates an insurance product using `ProductStatusRequest` (`{ \"active\": boolean }`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Insurance Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/insurance-products/{{createdProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "insurance-products",
+                "{{createdProductId}}"
+              ]
+            },
+            "description": "Deletes the product created by `Create Insurance Product` (fails with 409 Conflict if linked policies exist)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Policies",
+      "description": "CRUD operations and renewal workflow for insurance policies.",
+      "item": [
+        {
+          "name": "List All Policies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is an array of policies', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies"
+              ]
+            },
+            "description": "Retrieves all insurance policies. Optional query params: `search`, `status`, `customerId`, `productId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Policy By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response includes policy fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('policyId');",
+                  "    pm.expect(json).to.have.property('policyNumber');",
+                  "    pm.expect(json).to.have.property('sumInsured');",
+                  "    pm.expect(json).to.have.property('policyStatus');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/policies/{{policyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies",
+                "{{policyId}}"
+              ]
+            },
+            "description": "Retrieves a single policy by `policyId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Policy created with expected number and ACTIVE status', function () {",
+                  "    pm.expect(json.policyNumber).to.eql('POL-PM-2026-001');",
+                  "    pm.expect(json.policyStatus).to.eql('ACTIVE');",
+                  "    pm.expect(json.policyId).to.be.a('number');",
+                  "});",
+                  "if (json.policyId !== undefined) {",
+                  "    pm.collectionVariables.set('createdPolicyId', json.policyId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNumber\": \"POL-PM-2026-001\",\n  \"customerId\": {{customerId}},\n  \"productId\": {{productId}},\n  \"startDate\": \"2026-06-01\",\n  \"endDate\": \"2027-05-31\",\n  \"premiumAmount\": 780.00,\n  \"sumInsured\": 60000.00,\n  \"policyStatus\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies"
+              ]
+            },
+            "description": "Creates a new policy linked to seeded `customerId` and active `productId`, saving `policyId` in `createdPolicyId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Policy sumInsured updated', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(Number(json.sumInsured)).to.eql(75000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNumber\": \"POL-PM-2026-001\",\n  \"customerId\": {{customerId}},\n  \"productId\": {{productId}},\n  \"startDate\": \"2026-06-01\",\n  \"endDate\": \"2027-05-31\",\n  \"premiumAmount\": 850.00,\n  \"sumInsured\": 75000.00,\n  \"policyStatus\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/policies/{{createdPolicyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies",
+                "{{createdPolicyId}}"
+              ]
+            },
+            "description": "Updates the policy created by `Create Policy`."
+          },
+          "response": []
+        },
+        {
+          "name": "Renew Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Renewed policy created as ACTIVE with new policyNumber', function () {",
+                  "    pm.expect(json.policyNumber).to.eql('POL-PM-2027-001-R1');",
+                  "    pm.expect(json.policyStatus).to.eql('ACTIVE');",
+                  "    pm.expect(json.endDate).to.eql('2028-05-31');",
+                  "});",
+                  "if (json.policyId !== undefined) {",
+                  "    pm.collectionVariables.set('createdRenewedPolicyId', json.policyId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPolicyNumber\": \"POL-PM-2027-001-R1\",\n  \"startDate\": \"2027-06-01\",\n  \"endDate\": \"2028-05-31\",\n  \"premiumAmount\": 890.00,\n  \"sumInsured\": 80000.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/policies/{{createdPolicyId}}/renew",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies",
+                "{{createdPolicyId}}",
+                "renew"
+              ]
+            },
+            "description": "Marks the existing policy `RENEWED` and creates a new `ACTIVE` policy matching `PolicyRenewalRequest`. Returns `201 Created` and stores the new policy's ID in `createdRenewedPolicyId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/policies/{{createdPolicyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies",
+                "{{createdPolicyId}}"
+              ]
+            },
+            "description": "Deletes the policy created by `Create Policy` (succeeds because no claims are attached). Note: `createdRenewedPolicyId` remains in the DB unless deleted separately."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Claims",
+      "description": "CRUD operations and status transitions for insurance claims.",
+      "item": [
+        {
+          "name": "List All Claims",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is an array of claims', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims"
+              ]
+            },
+            "description": "Retrieves all claims. Optional query params: `search`, `status`, `policyId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Claim By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response includes claim fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('claimId');",
+                  "    pm.expect(json).to.have.property('claimNumber');",
+                  "    pm.expect(json).to.have.property('claimedAmount');",
+                  "    pm.expect(json).to.have.property('claimStatus');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/claims/{{claimId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims",
+                "{{claimId}}"
+              ]
+            },
+            "description": "Retrieves a single claim by `claimId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Claim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Claim created with expected claimNumber and SUBMITTED status', function () {",
+                  "    pm.expect(json.claimNumber).to.eql('CLM-PM-2026-001');",
+                  "    pm.expect(json.claimStatus).to.eql('SUBMITTED');",
+                  "    pm.expect(json.claimId).to.be.a('number');",
+                  "});",
+                  "if (json.claimId !== undefined) {",
+                  "    pm.collectionVariables.set('createdClaimId', json.claimId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimNumber\": \"CLM-PM-2026-001\",\n  \"policyId\": {{claimPolicyId}},\n  \"incidentDate\": \"2026-04-10\",\n  \"claimDate\": \"2026-04-12\",\n  \"claimedAmount\": 18500.00,\n  \"approvedAmount\": null,\n  \"claimStatus\": \"SUBMITTED\",\n  \"remarks\": \"Hospitalisation claim for minor orthopedic surgery.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims"
+              ]
+            },
+            "description": "Creates a valid claim against seeded policy `claimPolicyId = 3` (`POL-2026-000103`, valid `2026-02-01`..`2027-01-31`, `sumInsured = 250000.00`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Claim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Claim updated to UNDER_REVIEW', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.claimStatus).to.eql('UNDER_REVIEW');",
+                  "    pm.expect(Number(json.approvedAmount)).to.eql(15000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimNumber\": \"CLM-PM-2026-001\",\n  \"policyId\": {{claimPolicyId}},\n  \"incidentDate\": \"2026-04-10\",\n  \"claimDate\": \"2026-04-12\",\n  \"claimedAmount\": 18500.00,\n  \"approvedAmount\": 15000.00,\n  \"claimStatus\": \"UNDER_REVIEW\",\n  \"remarks\": \"Hospital bills received; awaiting final adjuster approval.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/claims/{{createdClaimId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims",
+                "{{createdClaimId}}"
+              ]
+            },
+            "description": "Updates the claim created by `Create Claim`, progressing its status to `UNDER_REVIEW`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Claim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/claims/{{createdClaimId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims",
+                "{{createdClaimId}}"
+              ]
+            },
+            "description": "Deletes the claim created by `Create Claim` (fails with 409 Conflict if linked claim documents exist)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Claim Documents",
+      "description": "CRUD operations and verification status filtering for claim documents.",
+      "item": [
+        {
+          "name": "List All Claim Documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is an array of documents', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/claim-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claim-documents"
+              ]
+            },
+            "description": "Retrieves all claim documents. Optional query params: `search`, `claimId`, `verificationStatus`."
+          },
+          "response": []
+        },
+        {
+          "name": "List Pending Claim Documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('All returned documents have PENDING status', function () {",
+                  "    const list = pm.response.json();",
+                  "    pm.expect(list).to.be.an('array');",
+                  "    list.forEach(function (doc) {",
+                  "        pm.expect(doc.verificationStatus).to.eql('PENDING');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/claim-documents?verificationStatus=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claim-documents"
+              ],
+              "query": [
+                {
+                  "key": "verificationStatus",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "description": "Filters claim documents by `verificationStatus=PENDING`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Claim Document By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response includes document fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('documentId');",
+                  "    pm.expect(json).to.have.property('documentType');",
+                  "    pm.expect(json).to.have.property('documentReference');",
+                  "    pm.expect(json).to.have.property('verificationStatus');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/claim-documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claim-documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Retrieves a single claim document by `documentId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Claim Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Document created with PENDING status', function () {",
+                  "    pm.expect(json.documentReference).to.eql('DOC-PM-2026-001.pdf');",
+                  "    pm.expect(json.verificationStatus).to.eql('PENDING');",
+                  "    pm.expect(json.documentId).to.be.a('number');",
+                  "});",
+                  "if (json.documentId !== undefined) {",
+                  "    pm.collectionVariables.set('createdDocumentId', json.documentId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimId\": {{claimId}},\n  \"documentType\": \"Hospital Invoice\",\n  \"documentReference\": \"DOC-PM-2026-001.pdf\",\n  \"receivedDate\": \"2026-11-20\",\n  \"verificationStatus\": \"PENDING\",\n  \"remarks\": \"Itemised final hospital invoice submitted for verification.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/claim-documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claim-documents"
+              ]
+            },
+            "description": "Creates a new claim document linked to seeded `claimId`, saving `documentId` in `createdDocumentId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Claim Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Document marked VERIFIED', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.verificationStatus).to.eql('VERIFIED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimId\": {{claimId}},\n  \"documentType\": \"Hospital Invoice\",\n  \"documentReference\": \"DOC-PM-2026-001.pdf\",\n  \"receivedDate\": \"2026-11-20\",\n  \"verificationStatus\": \"VERIFIED\",\n  \"remarks\": \"Invoice verified against discharge summary.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/claim-documents/{{createdDocumentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claim-documents",
+                "{{createdDocumentId}}"
+              ]
+            },
+            "description": "Updates the verification status and remarks of the claim document created by `Create Claim Document`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Claim Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/claim-documents/{{createdDocumentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claim-documents",
+                "{{createdDocumentId}}"
+              ]
+            },
+            "description": "Deletes the claim document created by `Create Claim Document`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Negative & Business Rule Tests",
+      "description": "Verifies bean validation, domain business rules, and referential integrity protection.",
+      "item": [
+        {
+          "name": "Invalid Customer Input (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response contains ApiError with fieldErrors', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 400);",
+                  "    pm.expect(json).to.have.property('message');",
+                  "    pm.expect(json).to.have.property('fieldErrors');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"\",\n  \"fullName\": \"\",\n  \"dateOfBirth\": \"2030-01-01\",\n  \"phone\": \"123\",\n  \"email\": \"not-an-email\",\n  \"address\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            },
+            "description": "Sends invalid/blank customer fields and expects HTTP 400 with field validation errors."
+          },
+          "response": []
+        },
+        {
+          "name": "Claim Outside Policy Validity Dates (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error indicates incidentDate out of policy validity range', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 400);",
+                  "    pm.expect(json).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimNumber\": \"CLM-ERR-DATE-001\",\n  \"policyId\": {{claimPolicyId}},\n  \"incidentDate\": \"2020-01-15\",\n  \"claimDate\": \"2020-01-20\",\n  \"claimedAmount\": 10000.00,\n  \"approvedAmount\": null,\n  \"claimStatus\": \"SUBMITTED\",\n  \"remarks\": \"Negative test: incident date precedes policy start date (2026-02-01).\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims"
+              ]
+            },
+            "description": "Attempts to file a claim whose `incidentDate` falls outside policy 3's validity window (`2026-02-01` to `2027-01-31`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Claim Exceeding Sum Insured (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error indicates claimedAmount exceeds sum insured', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 400);",
+                  "    pm.expect(json).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimNumber\": \"CLM-ERR-AMT-001\",\n  \"policyId\": {{claimPolicyId}},\n  \"incidentDate\": \"2026-04-10\",\n  \"claimDate\": \"2026-04-12\",\n  \"claimedAmount\": 999999.00,\n  \"approvedAmount\": null,\n  \"claimStatus\": \"SUBMITTED\",\n  \"remarks\": \"Negative test: claimed amount exceeds policy 3 sum insured (250000.00).\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "claims"
+              ]
+            },
+            "description": "Attempts to file a claim where `claimedAmount` exceeds policy 3's `sumInsured` (`250000.00`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Policy With Existing Claims (409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Response contains ApiError conflict message', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 409);",
+                  "    pm.expect(json).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/policies/{{policyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "policies",
+                "{{policyId}}"
+              ]
+            },
+            "description": "Attempts to delete seeded policy 1 (`POL-2026-000101`), which has claim `CLM-2026-000201`; expects HTTP 409 Conflict."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

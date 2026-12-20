@@ -1,0 +1,102 @@
+<div class="app-shell">
+  <!-- Mobile sidebar backdrop -->
+  @if (sidebarOpen) {
+    <div
+      class="sidebar-backdrop d-lg-none"
+      (click)="closeSidebar()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <!-- Left Navigation Sidebar -->
+  <aside
+    class="app-sidebar"
+    [class.open]="sidebarOpen"
+    aria-label="Primary Navigation"
+  >
+    <div class="sidebar-brand">
+      <a routerLink="/dashboard" class="brand-link" (click)="closeSidebar()">
+        <div class="brand-emblem">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">IPACAS</span>
+          <span class="brand-tagline">Insurance Operations</span>
+        </div>
+      </a>
+      <button
+        type="button"
+        class="btn-close-sidebar d-lg-none"
+        (click)="closeSidebar()"
+        aria-label="Close navigation menu"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-section-label">Administration</div>
+
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: false }"
+          class="sidebar-link"
+          (click)="closeSidebar()"
+        >
+          <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-card">
+        <div class="d-flex align-items-center gap-2">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="footer-title">Internal Workspace</span>
+        </div>
+        <div class="footer-meta">Policy &amp; Claims Console</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm d-lg-none topbar-menu-btn"
+          (click)="toggleSidebar()"
+          aria-label="Toggle navigation menu"
+        >
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div class="topbar-context">
+          <span class="topbar-brand-pill d-none d-sm-inline-flex">IPACAS</span>
+          <span class="topbar-divider d-none d-sm-inline">/</span>
+          <span class="topbar-section">{{ activeSectionTitle }}</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="topbar-date d-none d-md-inline-flex">
+          <i class="bi bi-calendar3 me-1"></i>
+          {{ todayLabel }}
+        </span>
+        <div class="topbar-user-badge">
+          <i class="bi bi-person-badge"></i>
+          <span class="d-none d-sm-inline">Operations Staff</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <div class="app-content-inner">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>
