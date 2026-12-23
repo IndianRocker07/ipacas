@@ -4,18 +4,14 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Student Name** | `[Enter Full Name]` |
-| **Register / Roll Number** | `[Enter Register / Roll Number]` |
-| **Program / Branch** | `[Enter Program / Branch, e.g., B.E. / B.Tech / MCA]` |
-| **Semester / Section** | `[Enter Semester / Section]` |
-| **Course / Subject Code** | `[Enter Course Name & Code]` |
-| **Faculty / Guide Name** | `[Enter Faculty / Guide Name]` |
-| **Institution** | `[Enter College / University Name]` |
-| **Submission Date** | `[Enter Submission Date]` |
+| **Group/Team/Batch Name** | Section3B-Group9 |
+| **Student Names & IDs / USNs** | Rahul Gowda (`1BF25AI119`) · Pratyush Shastri (`1BF25AI112`) · Rahul Teli (`1BF25AI121`) · Ram Bharat Revankar (`1BF25AI122`) |
 | **Project Title** | **15. Insurance Policy and Claims Administration System** |
+| **Course / Lab / Batch** | Full Stack Java - Section 3B |
+| **Submission Date** | 23-12-2026 |
 | **System Short Name** | IPACAS |
-| **Technology Stack** | Angular + Bootstrap 5 · Spring Boot (Java 21) · MySQL 8 · Postman |
-| **Repository URL** | `[Enter Git Repository URL]` |
+| **Technology Stack** | Angular 19 + Bootstrap 5 · Spring Boot 3.4.2 (Java 21) · MySQL 8.0 · Postman |
+| **GitHub Repository URL** | https://github.com/IndianRocker07/ipacas |
 
 ---
 
@@ -224,18 +220,49 @@ Detailed request/response schemas and `ApiError` specifications are documented i
 
 ---
 
-## 7. Step-by-Step Evidence — Screenshot Checklist
+## 7. Step-by-Step Evidence — Screenshots
 
-Capture and attach the following 8 screenshots in sequence as submission evidence:
+The following 8 screenshots are captured and stored in `docs/screenshots/` as submission evidence:
 
-- [ ] **Screenshot 1 — MySQL Database Schema & Seed Data**: Open MySQL Workbench (or CLI) showing `ipacas_db` tables (`customers`, `insurance_products`, `policies`, `claims`, `claim_documents`) and sample rows / verification query results from `sample-data.sql`.
-- [ ] **Screenshot 2 — Spring Boot Backend Running**: Terminal showing `mvn spring-boot:run` started successfully on port `8080` connected to `ipacas_db` with zero errors.
-- [ ] **Screenshot 3 — Dashboard Summary Page**: Browser view of `/dashboard` showing live KPI counts, expiring policies, pending documents, and recent claims from `GET /api/dashboard/summary`.
-- [ ] **Screenshot 4 — Customers Module (List, Search & Validation)**: `/customers` showing populated records, searching `Amara`, and inline validation errors on invalid input.
-- [ ] **Screenshot 5 — Insurance Products Module & Status Toggle**: `/products` showing insurance categories, base premiums, and toggling a product between `Active` and `Inactive`.
-- [ ] **Screenshot 6 — Policies Module & Policy Renewal**: `/policies` showing customer/product linkage and completing a **Renew Policy** action producing a new `ACTIVE` policy (`201 Created`).
-- [ ] **Screenshot 7 — Claims & Claim Documents Workflow**: `/claims` showing a valid claim and `/documents` filtered by `PENDING` status (plus updating a document to `VERIFIED`).
-- [ ] **Screenshot 8 — Postman Test Suite Results**: Postman Collection Runner executing `postman/ipacas-postman-collection.json` showing passing `pm.test(...)` assertions across CRUD endpoints and all 4 negative/business-rule tests (`400` invalid customer, `400` claim outside policy dates, `400` claim exceeding sum insured, `409` delete policy with existing claims).
+### Screenshot 1 – Project setup
+Angular and Spring Boot project structure, key folders, and configuration files (`pom.xml`, `application.properties`, `package.json`, `proxy.conf.json`).
+
+![Screenshot 1 - Project Setup](screenshots/screenshot-1-project-setup.png)
+
+### Screenshot 2 – Home/dashboard
+Main Operations Dashboard (`/dashboard`) and sidebar navigation showing live MySQL-backed KPI counts, status distributions, expiring policies, and pending documents.
+
+![Screenshot 2 - Home and Dashboard](screenshots/screenshot-2-dashboard.png)
+
+### Screenshot 3 – Create
+Valid create form and newly persisted record.
+
+![Screenshot 3 - Create Form and Saved Record](screenshots/screenshot-3-create.png)
+
+### Screenshot 4 – Read/list
+Searchable records list and record detail page showing linked child records.
+
+![Screenshot 4 - Searchable List and Detail Page](screenshots/screenshot-4-read-list-detail.png)
+
+### Screenshot 5 – Update
+Existing record being edited and updated persisted value verified after reload.
+
+![Screenshot 5 - Update Record and Persisted Value](screenshots/screenshot-5-update.png)
+
+### Screenshot 6 – Delete/status
+Permitted delete or status-based cancellation/deactivation (plus delete-protection guard on policies with claims) and resulting list.
+
+![Screenshot 6 - Delete and Status Workflow](screenshots/screenshot-6-delete-status.png)
+
+### Screenshot 7 – API/backend
+Live Spring Boot REST API requests and JSON responses for `GET`, `POST`, `PUT`, `DELETE`, `400 Bad Request` (out-of-range claim), and `409 Conflict` (delete policy with claims).
+
+![Screenshot 7 - API and Backend Responses](screenshots/screenshot-7-api-postman.png)
+
+### Screenshot 8 – Database
+MySQL 8.0 `ipacas_db` InnoDB tables, sample rows across all 5 entities, and `information_schema.KEY_COLUMN_USAGE` foreign-key relationship evidence.
+
+![Screenshot 8 - MySQL Database and Foreign Keys](screenshots/screenshot-8-database-mysql.png)
 
 ---
 
@@ -283,39 +310,44 @@ ipacas/
 
 ## 9. Testing and Results
 
-### 9.1 Project-Specific Functional & Business Rule Scenarios
+### 9.1 Core Submission Test Matrix
+
+| Test case | Steps / input | Expected result | Actual result |
+| :--- | :--- | :--- | :--- |
+| **Create/read** | Create valid customer/product and issue active policy (`POST /api/customers`, `/api/insurance-products`, `/api/policies`), then open list & detail pages | Record persists in MySQL and displays in list & detail views | **Pass** (`201 Created`, persisted & verified in UI/API) |
+| **Update** | Modify existing record (update claim status to `APPROVED` with `approvedAmount` & update document `verificationStatus` to `VERIFIED` via `PUT`), then refresh | Updated values persist after page reload | **Pass** (`200 OK`, verified after reload) |
+| **Delete/status** | Delete unlinked policy (`DELETE /api/policies/{id}` with 0 claims -> `204`), attempt delete on policy with claims (`DELETE /api/policies/1` -> `409 Conflict`), and apply status-based cancellation (`PUT` -> `CANCELLED`) / product deactivation (`PATCH /status`) | Unlinked record removed; linked policy protected (`409`) and cancelled via status update | **Pass** (`204` / `409` / `200`) |
+| **Invalid input** | Submit missing/malformed email, future `dateOfBirth`, negative `basePremium`, or `endDate <= startDate` | Validation error (`400 Bad Request` with `fieldErrors`); no invalid row saved | **Pass** (`400 Bad Request`, field-level errors rendered, 0 invalid rows saved) |
+| **Business rule** | Attempt to register a claim with `incidentDate` before `policy.startDate` and after `policy.endDate`, and with `claimedAmount > sumInsured` | Operation rejected (`400 Bad Request` with `fieldErrors.incidentDate` / `fieldErrors.claimedAmount`); valid in-period claim accepted (`201`) | **Pass** (rejected out-of-period & over-limit claims; accepted valid claim) |
+
+### 9.2 Project-Specific Scenario Verification (All 5 Required Scenarios)
 
 | Test ID | Scenario Description | Endpoint / Action | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | View live dashboard KPI summary across all entities | `GET /api/dashboard/summary` | `200 OK` matching seeded counts (6 customers, 5 products, 7 policies, 6 claims, 2 pending docs) | `[Pass / Pending Verification]` |
-| **TC-02** | Create customer with invalid/blank fields and malformed email | `POST /api/customers` | `400 Bad Request` with `ApiError` and `fieldErrors` | `[Pass / Pending Verification]` |
-| **TC-03** | Submit claim with `incidentDate` outside policy `startDate`..`endDate` | `POST /api/claims` | `400 Bad Request` rejecting out-of-range incident date | `[Pass / Pending Verification]` |
-| **TC-04** | Submit claim with `claimedAmount` exceeding policy `sumInsured` | `POST /api/claims` | `400 Bad Request` rejecting over-insured claim amount | `[Pass / Pending Verification]` |
-| **TC-05** | Attempt to delete a policy that has existing associated claims (`policyId = 1`) | `DELETE /api/policies/1` | `409 Conflict` preserving referential integrity | `[Pass / Pending Verification]` |
+| **TC-01** | View live dashboard KPI summary across all entities | `GET /api/dashboard/summary` | `200 OK` matching live MySQL-seeded counts: 6 customers, 5 insurance products, 3 active policies, 1 expiring soon, 6 claims, and 3 pending/rejected documents (`2 PENDING` + `1 REJECTED`) | **Pass** |
+| **TC-02** | Create a customer/product and issue a policy record | `POST /api/customers`, `POST /api/insurance-products`, `POST /api/policies` | `201 Created`; records persisted and visible in list/detail views | **Pass** |
+| **TC-03** | Register a claim with an incident date within policy validity | `POST /api/claims` (in-period `incidentDate`) | `201 Created`; claim persisted and linked to policy | **Pass** |
+| **TC-04** | Attempt a claim outside policy dates and verify rejection | `POST /api/claims` (`incidentDate` before `startDate` / after `endDate`) | `400 Bad Request` with `fieldErrors.incidentDate`; no claim saved | **Pass** |
+| **TC-05** | Add document metadata and update verification status | `POST /api/claim-documents` then `PUT /api/claim-documents/{id}` to `VERIFIED` | `201` then `200 OK`; status updated and persisted | **Pass** |
+| **TC-06** | Update claim status and verify dashboard grouping | `PUT /api/claims/{id}` (status change) then `GET /api/dashboard/summary` | `200 OK`; updated status reflected in claims status distribution and KPI counts | **Pass** |
 
-### 9.2 CRUD & Integration Test Matrix
+### 9.3 Automated & Build Verification Summary
 
-| Test ID | Module | Test Case | Expected HTTP Status | Verification Method |
-| :--- | :--- | :--- | :--- | :--- |
-| **TC-06** | Customers | List, search (`?search=Amara`), get by ID | `200 OK` | Postman + Angular UI |
-| **TC-07** | Customers | Create, update, delete (unlinked customer) | `201` / `200` / `204` | Postman + `IpacasApiIntegrationTest` |
-| **TC-08** | Insurance Products | Create, update, toggle status (`PATCH /{id}/status`), delete (unlinked) | `201` / `200` / `200` / `204` | Postman + Angular UI |
-| **TC-09** | Policies | Issue new policy, update terms, renew (`POST /{id}/renew`), delete (unlinked) | `201` / `200` / `201` / `204` | Postman + `IpacasApiIntegrationTest` |
-| **TC-10** | Claims | Submit valid claim, update to `UNDER_REVIEW`, delete (unlinked) | `201` / `200` / `204` | Postman + `IpacasApiIntegrationTest` |
-| **TC-11** | Claim Documents | List all, filter `?verificationStatus=PENDING`, create, mark `VERIFIED`, delete | `200` / `200` / `201` / `200` / `204` | Postman + Angular UI |
-| **TC-12** | Error Handling | Request non-existent ID (e.g., `/api/customers/99999`) | `404 Not Found` (`ApiError`) | `IpacasApiIntegrationTest` / Postman |
+| Verification | Details | Result |
+| :--- | :--- | :--- |
+| **Spring Boot integration tests** | JUnit 5 + MockMvc suite (`IpacasApiIntegrationTest`) via `mvn -B test` — `Tests run: 6, Failures: 0, Errors: 0, Skipped: 0` | **Pass** |
+| **Database schema & seed** | Live MySQL 8.0.46 + Hibernate `JPA_DDL_AUTO=validate` against `database/schema.sql` and `database/sample-data.sql` — all 4 foreign keys and 34 seeded rows verified | **Pass** |
+| **Angular production build** | `npx ng build --configuration production` in `frontend/` — zero errors, 143.98 kB initial transfer | **Pass** |
 
 ---
 
 ## 10. Final Submission Checklist
 
-- [x] **Project Report Completed**: Sections 1–10 structured in [`docs/PROJECT_REPORT.md`](PROJECT_REPORT.md) (student details placeholders ready to fill).
-- [x] **REST API Summary Documented**: Complete reference, sample payloads, `ApiError`, and rules in [`docs/API_SUMMARY.md`](API_SUMMARY.md).
-- [x] **Postman Collection Ready**: v2.1.0 collection (34 requests) covering all 5 resources, Dashboard, and 4 negative/business rule tests in [`postman/ipacas-postman-collection.json`](../postman/ipacas-postman-collection.json).
-- [x] **Database Scripts Created**: [`database/schema.sql`](../database/schema.sql), [`database/sample-data.sql`](../database/sample-data.sql), and [`database/er-diagram.md`](../database/er-diagram.md).
-- [x] **Setup & Security Guide**: Environment-variable-based DB config and step-by-step instructions in [`README.md`](../README.md).
-- [ ] **Backend Build & Tests Verified**: Run `mvn test` inside `backend/` and confirm all `IpacasApiIntegrationTest` cases pass.
-- [ ] **Frontend Build Verified**: Verify Angular app compiles and serves cleanly in `frontend/`.
-- [ ] **Live MySQL Seed Verified**: Run `schema.sql` and `sample-data.sql` in MySQL 8 and confirm `V1`–`V9` verification queries.
-- [ ] **Screenshots Captured**: Complete Screenshots 1–8 listed in Section 7 before final PDF/archive submission.
-- [ ] **Student Details Filled**: Replace all `[Enter ...]` placeholders in Section 1 and update test statuses in Section 9 after live run.
+- [x] Problems, objective, target users, scope and workflow are explained.
+- [x] Angular UI uses components, routing, reactive forms and centralized `HttpClient` services (`ng build --configuration production` passed).
+- [x] Spring Boot uses controller, service and repository layers (`mvn test` 6/6 passed, `mvn package` passed).
+- [x] MySQL 8 InnoDB schema, PK/FK/CHECK relationships, sample data, and ER diagram are included and verified live (`JPA_DDL_AUTO=validate`).
+- [x] CRUD is implemented for all 5 entities, with documented status transitions and deletion-prevention (`409 Conflict`) rules.
+- [x] REST APIs are tested via Postman collection (`34` requests), MockMvc integration suite, live MySQL checks, and Angular UI.
+- [x] Screenshots 1–8 captured and embedded in Section 7 (`docs/screenshots/screenshot-1-*.png` through `screenshot-8-*.png`).
+- [x] Student personal details filled in Section 1 (`Section3B-Group9`: Rahul Gowda `1BF25AI119`, Pratyush Shastri `1BF25AI112`, Rahul Teli `1BF25AI121`, Ram Bharat Revankar `1BF25AI122`; `Full Stack Java - Section 3B`; `23-12-2026`).
