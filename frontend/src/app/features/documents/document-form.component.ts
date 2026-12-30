@@ -49,114 +49,123 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
     <app-loading-spinner *ngIf="loading" message="Loading document form..."></app-loading-spinner>
 
     <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="row g-3">
-        <div class="col-lg-8">
-          <div class="alert alert-info" *ngIf="selectedClaim as c">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div class="bento-grid">
+        <div class="bento-card bento-span-8">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <span class="bento-section-title"><i class="bi bi-folder-check me-2"></i>Document metadata</span>
+            <span class="bento-pill-tag">{{ isEdit ? 'Editing metadata record' : 'New metadata record' }}</span>
+          </div>
+
+          <div class="linked-claim-strip mb-3" *ngIf="selectedClaim as c">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
               <div>
-                <div class="fw-semibold">
-                  <i class="bi bi-link-45deg me-1"></i>Linked claim {{ c.claimNumber }}
-                </div>
-                <div class="small mt-1">
-                  Policy {{ c.policyNumber || '—' }} ·
-                  Customer {{ c.customerName || '—' }}
+                <div class="detail-label"><i class="bi bi-link-45deg me-1"></i>Linked claim</div>
+                <div class="detail-value code-identifier">{{ c.claimNumber }}</div>
+                <div class="small text-muted mt-1">
+                  Policy {{ c.policyNumber || '—' }} · Customer {{ c.customerName || '—' }}
                 </div>
               </div>
               <app-status-badge [status]="c.claimStatus"></app-status-badge>
             </div>
           </div>
 
-          <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-folder-check me-2 text-primary"></i>Document metadata
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="claimId">Claim <span class="text-danger">*</span></label>
+              <select
+                id="claimId"
+                class="form-select"
+                formControlName="claimId"
+                [class.is-invalid]="isInvalid('claimId')">
+                <option [ngValue]="null">Select a claim</option>
+                <option *ngFor="let c of claims" [ngValue]="c.claimId">
+                  {{ c.claimNumber }} — {{ c.customerName || c.policyNumber || 'Unknown' }}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="errorFor('claimId') as msg">{{ msg }}</div>
             </div>
-            <div class="card-body">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label" for="claimId">Claim <span class="text-danger">*</span></label>
-                  <select
-                    id="claimId"
-                    class="form-select"
-                    formControlName="claimId"
-                    [class.is-invalid]="isInvalid('claimId')">
-                    <option [ngValue]="null">Select a claim</option>
-                    <option *ngFor="let c of claims" [ngValue]="c.claimId">
-                      {{ c.claimNumber }} — {{ c.customerName || c.policyNumber || 'Unknown' }}
-                    </option>
-                  </select>
-                  <div class="invalid-feedback" *ngIf="errorFor('claimId') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="documentType">Document type <span class="text-danger">*</span></label>
-                  <select
-                    id="documentType"
-                    class="form-select"
-                    formControlName="documentType"
-                    [class.is-invalid]="isInvalid('documentType')">
-                    <option value="">Select a document type</option>
-                    <option *ngFor="let t of documentTypes" [value]="t">{{ label(t) }}</option>
-                  </select>
-                  <div class="invalid-feedback" *ngIf="errorFor('documentType') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="documentReference">Document reference <span class="text-danger">*</span></label>
-                  <input
-                    id="documentReference"
-                    type="text"
-                    class="form-control"
-                    maxlength="100"
-                    placeholder="e.g. DOC-2026-0042"
-                    formControlName="documentReference"
-                    [class.is-invalid]="isInvalid('documentReference')" />
-                  <div class="invalid-feedback" *ngIf="errorFor('documentReference') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="receivedDate">Received date</label>
-                  <input
-                    id="receivedDate"
-                    type="date"
-                    class="form-control"
-                    formControlName="receivedDate"
-                    [class.is-invalid]="isInvalid('receivedDate')" />
-                  <div class="invalid-feedback" *ngIf="errorFor('receivedDate') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="verificationStatus">Verification status <span class="text-danger">*</span></label>
-                  <select
-                    id="verificationStatus"
-                    class="form-select"
-                    formControlName="verificationStatus"
-                    [class.is-invalid]="isInvalid('verificationStatus')">
-                    <option *ngFor="let s of verificationStatuses" [ngValue]="s">{{ label(s) }}</option>
-                  </select>
-                  <div class="invalid-feedback" *ngIf="errorFor('verificationStatus') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="documentRemarks">Remarks</label>
-                  <textarea
-                    id="documentRemarks"
-                    class="form-control"
-                    rows="3"
-                    maxlength="500"
-                    placeholder="Optional notes about the document"
-                    formControlName="remarks"
-                    [class.is-invalid]="isInvalid('remarks')"></textarea>
-                  <div class="invalid-feedback" *ngIf="errorFor('remarks') as msg">{{ msg }}</div>
-                  <div class="form-text text-end">{{ form.get('remarks')?.value?.length || 0 }}/500</div>
-                </div>
-              </div>
+            <div class="col-md-6">
+              <label class="form-label" for="documentType">Document type <span class="text-danger">*</span></label>
+              <select
+                id="documentType"
+                class="form-select"
+                formControlName="documentType"
+                [class.is-invalid]="isInvalid('documentType')">
+                <option value="">Select a document type</option>
+                <option *ngFor="let t of documentTypes" [value]="t">{{ label(t) }}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="errorFor('documentType') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="documentReference">Document reference <span class="text-danger">*</span></label>
+              <input
+                id="documentReference"
+                type="text"
+                class="form-control"
+                maxlength="100"
+                placeholder="e.g. DOC-2026-0042"
+                formControlName="documentReference"
+                [class.is-invalid]="isInvalid('documentReference')" />
+              <div class="invalid-feedback" *ngIf="errorFor('documentReference') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="receivedDate">Received date</label>
+              <input
+                id="receivedDate"
+                type="date"
+                class="form-control"
+                formControlName="receivedDate"
+                [class.is-invalid]="isInvalid('receivedDate')" />
+              <div class="invalid-feedback" *ngIf="errorFor('receivedDate') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="verificationStatus">Verification status <span class="text-danger">*</span></label>
+              <select
+                id="verificationStatus"
+                class="form-select"
+                formControlName="verificationStatus"
+                [class.is-invalid]="isInvalid('verificationStatus')">
+                <option *ngFor="let s of verificationStatuses" [ngValue]="s">{{ label(s) }}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="errorFor('verificationStatus') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="documentRemarks">Remarks</label>
+              <textarea
+                id="documentRemarks"
+                class="form-control"
+                rows="3"
+                maxlength="500"
+                placeholder="Optional notes about the document"
+                formControlName="remarks"
+                [class.is-invalid]="isInvalid('remarks')"></textarea>
+              <div class="invalid-feedback" *ngIf="errorFor('remarks') as msg">{{ msg }}</div>
+              <div class="form-text text-end">{{ form.get('remarks')?.value?.length || 0 }}/500</div>
             </div>
           </div>
         </div>
 
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-lightbulb me-2 text-warning"></i>Document guidance
+        <div class="bento-span-4 side-stack">
+          <div class="bento-card bento-mint">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <span class="bento-section-title"><i class="bi bi-lightbulb me-2"></i>Metadata Checklist Guide</span>
             </div>
-            <div class="card-body small text-muted">
-              <p class="mb-2">Record the metadata of each document required to assess a claim.</p>
-              <ul class="mb-0 ps-3">
+
+            <p class="small mb-3">
+              IPACAS stores <strong>metadata only</strong> — the document reference, dates and verification state.
+              No files are uploaded, so every document must be tracked through its verification status.
+            </p>
+
+            <div class="state-list mb-3">
+              <div class="state-row" *ngFor="let g of verificationGuides">
+                <app-status-badge [status]="g.status"></app-status-badge>
+                <span class="small">{{ g.hint }}</span>
+              </div>
+            </div>
+
+            <div class="rules-box">
+              <div class="detail-label mb-2">Checklist rules</div>
+              <ul class="mb-0 ps-3 small text-muted">
                 <li class="mb-1">Pending and rejected documents appear in the outstanding checklist.</li>
                 <li class="mb-1">Received date is optional but helps audit the claim file.</li>
                 <li class="mb-1">References are limited to 100 characters.</li>
@@ -181,6 +190,42 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
       :host {
         display: block;
       }
+      .bento-card .form-control,
+      .bento-card .form-select {
+        background-color: rgba(255, 255, 255, 0.74);
+      }
+      .bento-card .input-group-text {
+        background-color: rgba(255, 255, 255, 0.62);
+      }
+      .linked-claim-strip {
+        background: rgba(255, 255, 255, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 0.85rem;
+        padding: 0.85rem 1rem;
+      }
+      .state-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+      .state-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: rgba(255, 255, 255, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.65rem;
+      }
+      .rules-box {
+        padding-top: 0.85rem;
+        border-top: 1px dashed rgba(148, 163, 184, 0.4);
+      }
+      .side-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
     `
   ]
 })
@@ -195,6 +240,13 @@ export class DocumentFormComponent implements OnInit {
   claims: Claim[] = [];
   documentTypes = DOCUMENT_TYPES;
   verificationStatuses = VERIFICATION_STATUSES;
+
+  readonly verificationGuides: Array<{ status: VerificationStatus; hint: string }> = [
+    { status: 'PENDING', hint: 'Requested but not yet received — stays on the outstanding checklist.' },
+    { status: 'RECEIVED', hint: 'Received and awaiting verification review.' },
+    { status: 'VERIFIED', hint: 'Checked and accepted for claim adjudication.' },
+    { status: 'REJECTED', hint: 'Rejected — correction or replacement required.' }
+  ];
 
   isEdit = false;
   documentId = 0;

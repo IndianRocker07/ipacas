@@ -77,41 +77,34 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
     <app-loading-spinner *ngIf="loading" message="Loading policy form..."></app-loading-spinner>
 
     <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="row g-3">
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-file-earmark-text me-2 text-primary"></i>Policy details
-            </div>
-            <div class="card-body">
+      <div class="bento-grid">
+        <div class="bento-span-8">
+          <div class="bento-card form-card">
+            <section class="form-section">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="bento-icon-chip chip-indigo"><i class="bi bi-file-earmark-text"></i></span>
+                <div>
+                  <h2 class="bento-section-title mb-0">Identifiers &amp; Parties</h2>
+                  <div class="small text-muted">Assign policy number, policyholder, and insurance product.</div>
+                </div>
+              </div>
               <div class="row g-3">
-                <div class="col-md-6">
+                <div class="col-md-12">
                   <label class="form-label" for="policyNumber">Policy number <span class="text-danger">*</span></label>
                   <input
                     id="policyNumber"
                     type="text"
-                    class="form-control"
+                    class="form-control glass-input code-identifier"
                     formControlName="policyNumber"
                     placeholder="e.g. POL-2026-0001"
                     [class.is-invalid]="isInvalid('policyNumber')" />
                   <div class="invalid-feedback" *ngIf="errorFor('policyNumber') as msg">{{ msg }}</div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label" for="policyStatus">Policy status <span class="text-danger">*</span></label>
-                  <select
-                    id="policyStatus"
-                    class="form-select"
-                    formControlName="policyStatus"
-                    [class.is-invalid]="isInvalid('policyStatus')">
-                    <option *ngFor="let s of statuses" [ngValue]="s">{{ label(s) }}</option>
-                  </select>
-                  <div class="invalid-feedback" *ngIf="errorFor('policyStatus') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
                   <label class="form-label" for="customerId">Customer <span class="text-danger">*</span></label>
                   <select
                     id="customerId"
-                    class="form-select"
+                    class="form-select glass-input"
                     formControlName="customerId"
                     [class.is-invalid]="isInvalid('customerId')">
                     <option [ngValue]="null">Select a customer</option>
@@ -126,7 +119,7 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
                   <label class="form-label" for="productId">Insurance product <span class="text-danger">*</span></label>
                   <select
                     id="productId"
-                    class="form-select"
+                    class="form-select glass-input"
                     formControlName="productId"
                     (change)="onProductChange()"
                     [class.is-invalid]="isInvalid('productId')">
@@ -139,21 +132,23 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
                   <div class="form-text" *ngIf="!products.length">No products available for this mode.</div>
                 </div>
               </div>
-            </div>
-          </div>
+            </section>
 
-          <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-calendar-range me-2 text-primary"></i>Coverage period and amounts
-            </div>
-            <div class="card-body">
+            <section class="form-section">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="bento-icon-chip chip-lavender"><i class="bi bi-calendar-range"></i></span>
+                <div>
+                  <h2 class="bento-section-title mb-0">Coverage Period</h2>
+                  <div class="small text-muted">Define the active start and expiry window for this policy.</div>
+                </div>
+              </div>
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="form-label" for="startDate">Start date <span class="text-danger">*</span></label>
                   <input
                     id="startDate"
                     type="date"
-                    class="form-control"
+                    class="form-control glass-input tabular-nums"
                     formControlName="startDate"
                     [class.is-invalid]="isInvalid('startDate')" />
                   <div class="invalid-feedback" *ngIf="errorFor('startDate') as msg">{{ msg }}</div>
@@ -163,20 +158,32 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
                   <input
                     id="endDate"
                     type="date"
-                    class="form-control"
+                    class="form-control glass-input tabular-nums"
                     formControlName="endDate"
                     [class.is-invalid]="isInvalid('endDate') || dateRangeError" />
                   <div class="invalid-feedback" *ngIf="errorFor('endDate') as msg">{{ msg }}</div>
                   <div class="invalid-feedback d-block" *ngIf="dateRangeError">End date must be strictly after the start date.</div>
                 </div>
-                <div class="col-md-6">
+              </div>
+            </section>
+
+            <section class="form-section">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="bento-icon-chip chip-mint"><i class="bi bi-cash-coin"></i></span>
+                <div>
+                  <h2 class="bento-section-title mb-0">Financials &amp; Status</h2>
+                  <div class="small text-muted">Configure premium, coverage limit, and lifecycle status.</div>
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-4">
                   <label class="form-label" for="premiumAmount">Premium amount <span class="text-danger">*</span></label>
-                  <div class="input-group has-validation">
+                  <div class="input-group has-validation glass-input-group">
                     <span class="input-group-text">₹</span>
                     <input
                       id="premiumAmount"
                       type="number"
-                      class="form-control"
+                      class="form-control tabular-nums"
                       step="0.01"
                       min="0.01"
                       placeholder="0.00"
@@ -187,14 +194,14 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
                   <div class="invalid-feedback d-block" *ngIf="errorFor('premiumAmount') as msg">{{ msg }}</div>
                   <div class="form-text" *ngIf="!isEdit">Selecting a product suggests its base premium.</div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                   <label class="form-label" for="sumInsured">Sum insured <span class="text-danger">*</span></label>
-                  <div class="input-group has-validation">
+                  <div class="input-group has-validation glass-input-group">
                     <span class="input-group-text">₹</span>
                     <input
                       id="sumInsured"
                       type="number"
-                      class="form-control"
+                      class="form-control tabular-nums"
                       step="0.01"
                       min="0.01"
                       placeholder="0.00"
@@ -206,33 +213,97 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
                     Sum insured must be greater than or equal to the premium amount.
                   </div>
                 </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="policyStatus">Policy status <span class="text-danger">*</span></label>
+                  <select
+                    id="policyStatus"
+                    class="form-select glass-input"
+                    formControlName="policyStatus"
+                    [class.is-invalid]="isInvalid('policyStatus')">
+                    <option *ngFor="let s of statuses" [ngValue]="s">{{ label(s) }}</option>
+                  </select>
+                  <div class="invalid-feedback" *ngIf="errorFor('policyStatus') as msg">{{ msg }}</div>
+                </div>
               </div>
+            </section>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top border-dark-subtle">
+              <a class="btn btn-outline-secondary rounded-pill px-4" routerLink="/policies">Cancel</a>
+              <button class="btn btn-primary rounded-pill px-4" type="submit" [disabled]="saving">
+                <span class="spinner-border spinner-border-sm" *ngIf="saving"></span>
+                <i class="bi bi-check2-circle" *ngIf="!saving"></i>
+                {{ saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create policy' }}
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-lightbulb me-2 text-warning"></i>Policy guidance
+        <div class="bento-span-4">
+          <div class="bento-card bento-coral rules-card h-100">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="bento-icon-chip chip-coral"><i class="bi bi-lightbulb"></i></span>
+              <h2 class="bento-section-title mb-0">Rules &amp; Live Summary</h2>
             </div>
-            <div class="card-body small text-muted">
-              <p class="mb-2">A policy links a customer to an insurance product for a covered validity window.</p>
-              <ul class="mb-0 ps-3">
-                <li class="mb-1">End date must be strictly after the start date.</li>
-                <li class="mb-1">Premium must be at least 0.01.</li>
-                <li class="mb-1">Sum insured must cover at least the premium amount.</li>
-                <li>Policies with registered claims cannot be deleted — cancel them instead.</li>
-              </ul>
-            </div>
-          </div>
 
-          <div class="d-grid gap-2">
-            <button class="btn btn-primary" type="submit" [disabled]="saving">
-              <span class="spinner-border spinner-border-sm me-2" *ngIf="saving"></span>
-              {{ saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create policy' }}
-            </button>
-            <a class="btn btn-outline-secondary" routerLink="/policies">Cancel</a>
+            <div class="summary-box mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="detail-label mb-0">Live Summary</span>
+                <span class="bento-pill-tag">{{ label(form.get('policyStatus')?.value || 'DRAFT') }}</span>
+              </div>
+              <div class="code-identifier fw-semibold text-dark mb-2">
+                {{ form.get('policyNumber')?.value || 'Policy number pending' }}
+              </div>
+              <div class="summary-row">
+                <span class="text-muted">Customer</span>
+                <span class="fw-medium text-end">{{ selectedCustomer ? selectedCustomer.fullName : '—' }}</span>
+              </div>
+              <div class="summary-row">
+                <span class="text-muted">Product</span>
+                <span class="fw-medium text-end">{{ selectedProduct ? selectedProduct.productName : '—' }}</span>
+              </div>
+              <div class="summary-row">
+                <span class="text-muted">Window</span>
+                <span class="fw-medium tabular-nums text-end">
+                  <ng-container *ngIf="coverageDays !== null; else noWindow">
+                    {{ form.get('startDate')?.value }} → {{ form.get('endDate')?.value }}
+                    <span class="d-block small text-muted">{{ coverageDays }} days</span>
+                  </ng-container>
+                  <ng-template #noWindow>—</ng-template>
+                </span>
+              </div>
+              <div class="summary-row">
+                <span class="text-muted">Premium</span>
+                <span class="fw-semibold tabular-nums">
+                  {{ form.get('premiumAmount')?.value != null ? (form.get('premiumAmount')?.value | currency: 'INR' : 'symbol' : '1.2-2') : '—' }}
+                </span>
+              </div>
+              <div class="summary-row">
+                <span class="text-muted">Sum Insured</span>
+                <span class="fw-bold tabular-nums text-dark">
+                  {{ form.get('sumInsured')?.value != null ? (form.get('sumInsured')?.value | currency: 'INR' : 'symbol' : '1.2-2') : '—' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="detail-label mb-2">Validation Checklist</div>
+            <ul class="rule-list list-unstyled mb-0 small">
+              <li>
+                <i class="bi" [class.bi-check-circle-fill]="hasValidDates" [class.text-success]="hasValidDates" [class.bi-circle]="!hasValidDates" [class.text-muted]="!hasValidDates"></i>
+                <span>End date must be strictly after the start date.</span>
+              </li>
+              <li>
+                <i class="bi" [class.bi-check-circle-fill]="hasValidAmounts" [class.text-success]="hasValidAmounts" [class.bi-circle]="!hasValidAmounts" [class.text-muted]="!hasValidAmounts"></i>
+                <span>Premium ≥ 0.01 and sum insured must be greater than or equal to premium.</span>
+              </li>
+              <li>
+                <i class="bi" [class.bi-check-circle-fill]="!!selectedProduct" [class.text-success]="!!selectedProduct" [class.bi-circle]="!selectedProduct" [class.text-muted]="!selectedProduct"></i>
+                <span>Active product selection{{ isEdit ? ' (all products shown while editing)' : ' required for new policies' }}.</span>
+              </li>
+              <li>
+                <i class="bi bi-info-circle-fill text-secondary"></i>
+                <span>Policies with registered claims cannot be deleted — cancel them instead.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -242,6 +313,64 @@ const policySumInsuredValidator: ValidatorFn = (control: AbstractControl): Valid
     `
       :host {
         display: block;
+      }
+      .form-card,
+      .rules-card {
+        padding: 1.5rem;
+      }
+      .form-section {
+        padding-bottom: 1.25rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+      }
+      .form-section:last-of-type {
+        border-bottom: 0;
+        margin-bottom: 0.5rem;
+      }
+      .glass-input,
+      .glass-input-group .input-group-text,
+      .glass-input-group .form-control {
+        background: rgba(255, 255, 255, 0.78);
+        border-color: rgba(15, 23, 42, 0.12);
+        border-radius: 0.625rem;
+      }
+      .glass-input-group .input-group-text {
+        border-radius: 0.625rem 0 0 0.625rem;
+        border-right: 0;
+        font-weight: 600;
+        color: #475569;
+      }
+      .glass-input-group .form-control {
+        border-radius: 0 0.625rem 0.625rem 0;
+      }
+      .summary-box {
+        background: rgba(255, 255, 255, 0.62);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        border-radius: 0.875rem;
+        padding: 1rem;
+      }
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.84rem;
+        padding: 0.32rem 0;
+        border-top: 1px dashed rgba(15, 23, 42, 0.08);
+      }
+      .rule-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        color: #334155;
+      }
+      .rule-list li:last-child {
+        margin-bottom: 0;
+      }
+      .rule-list i {
+        margin-top: 0.15rem;
+        flex-shrink: 0;
       }
     `
   ]
@@ -454,6 +583,45 @@ export class PolicyFormComponent implements OnInit {
 
   label(value: string): string {
     return value.replace(/_/g, ' ');
+  }
+
+  get selectedCustomer(): Customer | undefined {
+    const id = Number(this.form.get('customerId')?.value);
+    return id ? this.customers.find((c) => c.customerId === id) : undefined;
+  }
+
+  get selectedProduct(): InsuranceProduct | undefined {
+    const id = Number(this.form.get('productId')?.value);
+    return id ? this.products.find((p) => p.productId === id) : undefined;
+  }
+
+  get coverageDays(): number | null {
+    const startRaw = this.form.get('startDate')?.value as string | null;
+    const endRaw = this.form.get('endDate')?.value as string | null;
+    if (!startRaw || !endRaw || endRaw <= startRaw) {
+      return null;
+    }
+    const start = new Date(`${startRaw}T00:00:00`).getTime();
+    const end = new Date(`${endRaw}T00:00:00`).getTime();
+    return Number.isFinite(start) && Number.isFinite(end) ? Math.round((end - start) / 86400000) : null;
+  }
+
+  get hasValidDates(): boolean {
+    const startRaw = this.form.get('startDate')?.value as string | null;
+    const endRaw = this.form.get('endDate')?.value as string | null;
+    return !!startRaw && !!endRaw && !this.form.errors?.['dateRange'];
+  }
+
+  get hasValidAmounts(): boolean {
+    const premium = Number(this.form.get('premiumAmount')?.value);
+    const sum = Number(this.form.get('sumInsured')?.value);
+    return (
+      Number.isFinite(premium) &&
+      premium >= 0.01 &&
+      Number.isFinite(sum) &&
+      sum >= 0.01 &&
+      !this.form.errors?.['sumInsuredTooLow']
+    );
   }
 
   private toDateInput(value: string | null | undefined): string {

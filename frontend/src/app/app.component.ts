@@ -4,11 +4,14 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
 
+type PastelTone = 'indigo' | 'coral' | 'butter' | 'mint' | 'lavender';
+
 interface NavItem {
   label: string;
   route: string;
   icon: string;
   section: string;
+  tone: PastelTone;
 }
 
 @Component({
@@ -35,38 +38,44 @@ export class AppComponent {
     {
       label: 'Operations Dashboard',
       route: '/dashboard',
-      icon: 'bi-speedometer2',
-      section: 'Operations Dashboard'
+      icon: 'bi-grid-1x2',
+      section: 'Operations Dashboard',
+      tone: 'indigo'
     },
     {
       label: 'Customers',
       route: '/customers',
       icon: 'bi-people',
-      section: 'Customer Registry'
+      section: 'Customer Registry',
+      tone: 'lavender'
     },
     {
       label: 'Insurance Products',
       route: '/products',
       icon: 'bi-box-seam',
-      section: 'Product Catalog'
+      section: 'Product Catalog',
+      tone: 'butter'
     },
     {
       label: 'Policies',
       route: '/policies',
       icon: 'bi-file-earmark-text',
-      section: 'Policy Administration'
+      section: 'Policy Administration',
+      tone: 'mint'
     },
     {
       label: 'Claims',
       route: '/claims',
       icon: 'bi-shield-exclamation',
-      section: 'Claims Processing'
+      section: 'Claims Processing',
+      tone: 'coral'
     },
     {
       label: 'Claim Documents',
       route: '/documents',
       icon: 'bi-folder-check',
-      section: 'Document Verification'
+      section: 'Document Verification',
+      tone: 'mint'
     }
   ];
 

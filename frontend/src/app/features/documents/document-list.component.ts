@@ -45,66 +45,104 @@ type DocumentTab = 'ALL' | 'PENDING_REJECTED' | 'VERIFIED' | 'RECEIVED';
     <app-alert-banner type="danger" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
     <app-alert-banner type="success" [message]="successMessage" (dismissed)="successMessage = null"></app-alert-banner>
 
-    <ul class="nav nav-pills gap-2 mb-3">
-      <li class="nav-item" *ngFor="let tab of tabs">
+    <div class="bento-grid mb-3">
+      <div class="bento-card bento-card-hover bento-butter bento-span-4">
+        <div class="bento-kpi">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="bento-kpi-label">Attention Queue</div>
+              <div class="bento-kpi-value tabular-nums">{{ countFor('PENDING_REJECTED') }}</div>
+              <div class="bento-kpi-meta">Pending &amp; rejected documents</div>
+            </div>
+            <span class="bento-icon-chip chip-butter"><i class="bi bi-exclamation-triangle"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card bento-card-hover bento-mint bento-span-4">
+        <div class="bento-kpi">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="bento-kpi-label">Verified Documents</div>
+              <div class="bento-kpi-value tabular-nums">{{ countFor('VERIFIED') }}</div>
+              <div class="bento-kpi-meta">Cleared for claim adjudication</div>
+            </div>
+            <span class="bento-icon-chip chip-mint"><i class="bi bi-check2-circle"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card bento-card-hover bento-lavender bento-span-4">
+        <div class="bento-kpi">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="bento-kpi-label">Document Metadata Records</div>
+              <div class="bento-kpi-value tabular-nums">{{ documents.length }}</div>
+              <div class="bento-kpi-meta">{{ countFor('RECEIVED') }} received · {{ claims.length }} claims</div>
+            </div>
+            <span class="bento-icon-chip chip-lavender"><i class="bi bi-folder-check"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card bento-filter-bar mb-3">
+      <div class="d-flex flex-wrap gap-2 mb-3">
         <button
-          class="nav-link"
+          class="filter-pill"
           type="button"
+          *ngFor="let tab of tabs"
           [class.active]="activeTab === tab.key"
+          [attr.aria-pressed]="activeTab === tab.key"
           (click)="activeTab = tab.key">
           {{ tab.label }}
-          <span class="badge rounded-pill text-bg-light ms-1">{{ countFor(tab.key) }}</span>
+          <span class="pill-count">{{ countFor(tab.key) }}</span>
         </button>
-      </li>
-    </ul>
-
-    <div class="card border-0 shadow-sm mb-3">
-      <div class="card-body">
-        <div class="row g-2 align-items-end">
-          <div class="col-md-5">
-            <label class="form-label small text-uppercase text-muted fw-semibold" for="documentSearch">Search</label>
-            <div class="input-group">
-              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-              <input
-                id="documentSearch"
-                type="text"
-                class="form-control"
-                placeholder="Reference, claim or document type..."
-                [(ngModel)]="search"
-                (keyup.enter)="loadDocuments()" />
-            </div>
+      </div>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small text-uppercase text-muted fw-semibold" for="documentSearch">Search</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input
+              id="documentSearch"
+              type="text"
+              class="form-control"
+              placeholder="Reference, claim or document type..."
+              [(ngModel)]="search"
+              (keyup.enter)="loadDocuments()" />
           </div>
-          <div class="col-md-4">
-            <label class="form-label small text-uppercase text-muted fw-semibold" for="claimFilter">Claim</label>
-            <select id="claimFilter" class="form-select" [(ngModel)]="claimFilter" (change)="loadDocuments()">
-              <option [ngValue]="null">All claims</option>
-              <option *ngFor="let c of claims" [ngValue]="c.claimId">
-                {{ c.claimNumber }} — {{ c.customerName || 'Unknown customer' }}
-              </option>
-            </select>
-          </div>
-          <div class="col-md-3 d-flex gap-2">
-            <button class="btn btn-outline-secondary flex-grow-1" type="button" (click)="loadDocuments()">
-              <i class="bi bi-funnel me-1"></i>Apply
-            </button>
-            <button class="btn btn-outline-secondary" type="button" (click)="resetFilters()" title="Reset filters">
-              <i class="bi bi-arrow-counterclockwise"></i>
-            </button>
-          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-uppercase text-muted fw-semibold" for="claimFilter">Claim</label>
+          <select id="claimFilter" class="form-select" [(ngModel)]="claimFilter" (change)="loadDocuments()">
+            <option [ngValue]="null">All claims</option>
+            <option *ngFor="let c of claims" [ngValue]="c.claimId">
+              {{ c.claimNumber }} — {{ c.customerName || 'Unknown customer' }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button class="btn btn-primary flex-grow-1" type="button" (click)="loadDocuments()">
+            <i class="bi bi-funnel me-1"></i>Apply
+          </button>
+          <button class="btn btn-outline-secondary" type="button" (click)="resetFilters()" title="Reset filters">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
         </div>
       </div>
     </div>
 
     <app-loading-spinner *ngIf="loading" message="Loading claim documents..."></app-loading-spinner>
 
-    <div class="card border-0 shadow-sm" *ngIf="!loading">
-      <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-semibold"><i class="bi bi-folder-check me-2 text-primary"></i>Document checklist</span>
-        <span class="badge text-bg-light">{{ filteredDocuments.length }} shown</span>
+    <div class="bento-card bento-table-card" *ngIf="!loading">
+      <div class="table-head">
+        <span class="bento-section-title"><i class="bi bi-folder-check me-2"></i>Document checklist</span>
+        <span class="bento-pill-tag">{{ filteredDocuments.length }} shown</span>
       </div>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
+          <thead>
             <tr>
               <th>Document type</th>
               <th>Reference</th>
@@ -119,19 +157,19 @@ type DocumentTab = 'ALL' | 'PENDING_REJECTED' | 'VERIFIED' | 'RECEIVED';
           <tbody>
             <tr *ngFor="let d of filteredDocuments">
               <td class="small fw-semibold">{{ label(d.documentType) }}</td>
-              <td class="small">{{ d.documentReference }}</td>
+              <td class="small code-identifier">{{ d.documentReference }}</td>
               <td>
-                <a class="fw-semibold text-decoration-none" [routerLink]="['/claims', d.claimId]">
+                <a class="code-identifier fw-semibold text-decoration-none" [routerLink]="['/claims', d.claimId]">
                   {{ d.claimNumber || ('#' + d.claimId) }}
                 </a>
               </td>
-              <td class="small">{{ d.policyNumber || '—' }}</td>
-              <td class="small text-nowrap">{{ d.receivedDate ? (d.receivedDate | date: 'dd MMM yyyy') : '—' }}</td>
+              <td class="small code-identifier">{{ d.policyNumber || '—' }}</td>
+              <td class="small text-nowrap tabular-nums">{{ d.receivedDate ? (d.receivedDate | date: 'dd MMM yyyy') : '—' }}</td>
               <td><app-status-badge [status]="d.verificationStatus"></app-status-badge></td>
               <td class="small text-muted">{{ d.remarks || '—' }}</td>
               <td class="text-end text-nowrap">
                 <button
-                  class="btn btn-sm btn-outline-success me-1"
+                  class="btn btn-sm btn-outline-success pill-btn me-1"
                   type="button"
                   title="Verify document"
                   aria-label="Verify document"
@@ -140,7 +178,7 @@ type DocumentTab = 'ALL' | 'PENDING_REJECTED' | 'VERIFIED' | 'RECEIVED';
                   <i class="bi bi-check2-circle"></i>
                 </button>
                 <button
-                  class="btn btn-sm btn-outline-danger me-1"
+                  class="btn btn-sm btn-outline-danger pill-btn me-1"
                   type="button"
                   title="Reject document"
                   aria-label="Reject document"
@@ -149,14 +187,14 @@ type DocumentTab = 'ALL' | 'PENDING_REJECTED' | 'VERIFIED' | 'RECEIVED';
                   <i class="bi bi-x-circle"></i>
                 </button>
                 <a
-                  class="btn btn-sm btn-outline-primary me-1"
+                  class="btn btn-sm btn-outline-primary pill-btn me-1"
                   [routerLink]="['/documents', d.documentId, 'edit']"
                   title="Edit document"
                   aria-label="Edit document">
                   <i class="bi bi-pencil"></i>
                 </a>
                 <button
-                  class="btn btn-sm btn-outline-danger"
+                  class="btn btn-sm btn-outline-danger pill-btn"
                   type="button"
                   title="Delete document"
                   aria-label="Delete document"
@@ -166,10 +204,12 @@ type DocumentTab = 'ALL' | 'PENDING_REJECTED' | 'VERIFIED' | 'RECEIVED';
               </td>
             </tr>
             <tr *ngIf="!filteredDocuments.length">
-              <td colspan="8" class="text-center text-muted py-5">
-                <i class="bi bi-folder2-open fs-3 d-block mb-2"></i>
-                No documents match this view.
-                <a routerLink="/documents/new">Add document metadata</a>.
+              <td colspan="8" class="border-0">
+                <div class="empty-state">
+                  <i class="bi bi-folder2-open"></i>
+                  No documents match this view.
+                  <a routerLink="/documents/new">Add document metadata</a>.
+                </div>
               </td>
             </tr>
           </tbody>
@@ -192,9 +232,63 @@ type DocumentTab = 'ALL' | 'PENDING_REJECTED' | 'VERIFIED' | 'RECEIVED';
       :host {
         display: block;
       }
+      .bento-filter-bar .form-control,
+      .bento-filter-bar .form-select,
+      .bento-filter-bar .input-group-text {
+        background-color: rgba(255, 255, 255, 0.72);
+      }
+      .filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(255, 255, 255, 0.55);
+        color: #475569;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .filter-pill:hover {
+        background: rgba(255, 255, 255, 0.85);
+        color: #0f172a;
+      }
+      .filter-pill.active {
+        background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+        border-color: #c4b5fd;
+        color: #5b21b6;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.18);
+      }
+      .pill-count {
+        background: rgba(255, 255, 255, 0.78);
+        border-radius: 999px;
+        padding: 0 0.45rem;
+        font-size: 0.72rem;
+        line-height: 1.35rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .table-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.125rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      }
       .table > :not(caption) > * > * {
         padding-top: 0.7rem;
         padding-bottom: 0.7rem;
+      }
+      .pill-btn {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
     `
   ]

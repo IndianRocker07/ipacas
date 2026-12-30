@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
   template: `
     <span class="badge rounded-pill status-pill" [ngClass]="badgeClass">
       <span class="status-indicator" aria-hidden="true"></span>
-      {{ formattedLabel }}
+      <span>{{ formattedLabel }}</span>
     </span>
   `,
   styles: [
@@ -16,13 +16,16 @@ import { CommonModule } from '@angular/common';
       .status-pill {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.35em 0.7em;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.025em;
+        gap: 0.4rem;
+        padding: 0.36rem 0.72rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
         line-height: 1.1;
         white-space: nowrap;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
       }
 
       .status-indicator {
@@ -30,7 +33,8 @@ import { CommonModule } from '@angular/common';
         height: 6px;
         border-radius: 50%;
         background-color: currentColor;
-        opacity: 0.85;
+        box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+        flex-shrink: 0;
       }
     `
   ]

@@ -30,38 +30,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
         product ? 'Product Code: ' + product.productCode : 'Insurance product specification'
       "
       backRoute="/products"
-    >
-      <div class="d-flex flex-wrap gap-2" *ngIf="product">
-        <button
-          type="button"
-          class="btn"
-          [ngClass]="product.active ? 'btn-outline-warning' : 'btn-outline-success'"
-          [disabled]="togglingStatus"
-          (click)="toggleStatus()"
-        >
-          <span
-            *ngIf="togglingStatus"
-            class="spinner-border spinner-border-sm me-1"
-            role="status"
-            aria-hidden="true"
-          ></span>
-          {{ product.active ? 'Deactivate Product' : 'Activate Product' }}
-        </button>
-        <a
-          [routerLink]="['/products', product.productId, 'edit']"
-          class="btn btn-outline-primary"
-        >
-          <i class="bi bi-pencil me-1"></i> Edit
-        </a>
-        <button
-          type="button"
-          class="btn btn-outline-danger"
-          (click)="showDeleteDialog = true"
-        >
-          <i class="bi bi-trash me-1"></i> Delete
-        </button>
-      </div>
-    </app-page-header>
+    ></app-page-header>
 
     <app-alert-banner
       *ngIf="errorMessage"
@@ -83,124 +52,185 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
     ></app-loading-spinner>
 
     <ng-container *ngIf="!loading && product">
-      <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
-          <h5 class="card-title mb-0">
-            <i class="bi bi-box-seam text-primary me-2"></i>Product Overview
-          </h5>
-          <app-status-badge [status]="product.active ? 'ACTIVE' : 'INACTIVE'"></app-status-badge>
-        </div>
-        <div class="card-body">
-          <div class="row g-4">
-            <div class="col-md-3">
-              <div class="text-muted small text-uppercase fw-semibold mb-1">Product Code</div>
-              <div class="fw-semibold font-monospace">{{ product.productCode }}</div>
-            </div>
-            <div class="col-md-5">
-              <div class="text-muted small text-uppercase fw-semibold mb-1">Product Name</div>
-              <div class="fw-semibold">{{ product.productName }}</div>
-            </div>
-            <div class="col-md-2">
-              <div class="text-muted small text-uppercase fw-semibold mb-1">Insurance Type</div>
-              <span class="badge bg-light text-dark border">
+      <div class="bento-grid">
+        <section class="bento-card bento-mint bento-span-7 hero-card">
+          <div class="hero-top">
+            <div class="hero-pills">
+              <span class="code-pill code-identifier">
+                <i class="bi bi-upc-scan"></i> {{ product.productCode }}
+              </span>
+              <span class="type-pill">
                 {{ formatLabel(product.insuranceType) }}
               </span>
             </div>
-            <div class="col-md-2">
-              <div class="text-muted small text-uppercase fw-semibold mb-1">Base Premium</div>
-              <div class="fw-semibold text-primary fs-5">
-                {{ product.basePremium | currency: 'USD' : 'symbol' : '1.2-2' }}
-              </div>
+            <app-status-badge [status]="product.active ? 'ACTIVE' : 'INACTIVE'"></app-status-badge>
+          </div>
+
+          <div>
+            <div class="hero-eyebrow">Product Overview</div>
+            <h2 class="hero-title">{{ product.productName }}</h2>
+          </div>
+
+          <p class="hero-desc" [class.muted]="!product.description">
+            {{ product.description || 'No description provided.' }}
+          </p>
+
+          <hr class="hero-divider" />
+
+          <div class="hero-meta">
+            <div>
+              <div class="detail-label">Product Code</div>
+              <div class="detail-value code-identifier">{{ product.productCode }}</div>
             </div>
-            <div class="col-12">
-              <div class="text-muted small text-uppercase fw-semibold mb-1">Description</div>
-              <div [class.text-muted]="!product.description">
-                {{ product.description || 'No description provided.' }}
-              </div>
+            <div>
+              <div class="detail-label">Insurance Type</div>
+              <div class="detail-value">{{ formatLabel(product.insuranceType) }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Linked Policies</div>
+              <div class="detail-value tabular-nums">{{ policies.length }}</div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
-          <h5 class="card-title mb-0">
-            <i class="bi bi-file-earmark-text text-primary me-2"></i>Associated Policies
-          </h5>
-          <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">
-            {{ policies.length }} {{ policies.length === 1 ? 'Policy' : 'Policies' }}
-          </span>
-        </div>
+        <section class="bento-card bento-butter bento-span-5 pricing-card">
+          <div>
+            <div class="price-label">Base Premium</div>
+            <div class="price-value">
+              {{ product.basePremium | currency: 'USD' : 'symbol' : '1.2-2' }}
+            </div>
+            <div class="price-unit">Standard base rate used when issuing policies</div>
+          </div>
 
-        <div class="card-body py-4" *ngIf="policiesLoading">
-          <app-loading-spinner message="Loading associated policies..."></app-loading-spinner>
-        </div>
+          <div class="availability">
+            <div>
+              <div class="avail-label">Availability</div>
+              <div class="avail-state">
+                {{ product.active ? 'Open for new policy issuance' : 'Closed to new policy issuance' }}
+              </div>
+            </div>
+            <app-status-badge [status]="product.active ? 'ACTIVE' : 'INACTIVE'"></app-status-badge>
+          </div>
 
-        <div class="card-body" *ngIf="policiesError && !policiesLoading">
-          <app-alert-banner
-            type="warning"
-            [message]="policiesError"
-            (dismissed)="policiesError = ''"
-          ></app-alert-banner>
-        </div>
+          <div class="action-stack">
+            <a
+              [routerLink]="['/products', product.productId, 'edit']"
+              class="pill-btn pill-edit"
+            >
+              <i class="bi bi-pencil"></i> Edit Product
+            </a>
+            <button
+              type="button"
+              class="pill-btn"
+              [ngClass]="product.active ? 'pill-warn' : 'pill-ok'"
+              [disabled]="togglingStatus"
+              (click)="toggleStatus()"
+            >
+              <span
+                *ngIf="togglingStatus"
+                class="spinner-border spinner-border-sm"
+                role="status"
+                aria-hidden="true"
+              ></span>
+              <i *ngIf="!togglingStatus" class="bi bi-arrow-repeat"></i>
+              {{ product.active ? 'Deactivate Product' : 'Activate Product' }}
+            </button>
+            <button
+              type="button"
+              class="pill-btn pill-del"
+              (click)="showDeleteDialog = true"
+            >
+              <i class="bi bi-trash"></i> Delete Product
+            </button>
+          </div>
+        </section>
 
-        <div class="table-responsive" *ngIf="!policiesLoading">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Policy Number</th>
-                <th>Customer</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th class="text-end">Premium</th>
-                <th class="text-end">Sum Insured</th>
-                <th class="text-center">Status</th>
-                <th class="text-end">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let policy of policies">
-                <td class="fw-semibold font-monospace small">
-                  <a [routerLink]="['/policies', policy.policyId]" class="text-decoration-none">
-                    {{ policy.policyNumber }}
-                  </a>
-                </td>
-                <td>
-                  <a
-                    [routerLink]="['/customers', policy.customerId]"
-                    class="text-decoration-none"
-                  >
-                    {{ policy.customerName || ('Customer #' + policy.customerId) }}
-                  </a>
-                </td>
-                <td>{{ policy.startDate | date: 'mediumDate' }}</td>
-                <td>{{ policy.endDate | date: 'mediumDate' }}</td>
-                <td class="text-end">
-                  {{ policy.premiumAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
-                </td>
-                <td class="text-end">
-                  {{ policy.sumInsured | currency: 'USD' : 'symbol' : '1.2-2' }}
-                </td>
-                <td class="text-center">
-                  <app-status-badge [status]="policy.policyStatus"></app-status-badge>
-                </td>
-                <td class="text-end">
-                  <a
-                    [routerLink]="['/policies', policy.policyId]"
-                    class="btn btn-sm btn-outline-secondary"
-                  >
-                    View
-                  </a>
-                </td>
-              </tr>
-              <tr *ngIf="policies.length === 0 && !policiesError">
-                <td colspan="8" class="text-center py-4 text-muted">
-                  No policies are currently associated with this product.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <section class="bento-card bento-table-card bento-span-12 policies-card">
+          <div class="policies-head">
+            <h5 class="bento-section-title mb-0">
+              <i class="bi bi-file-earmark-text"></i> Associated Policies
+            </h5>
+            <span class="count-pill tabular-nums">
+              {{ policies.length }} {{ policies.length === 1 ? 'Policy' : 'Policies' }}
+            </span>
+          </div>
+
+          <div class="policies-body" *ngIf="policiesLoading">
+            <app-loading-spinner message="Loading associated policies..."></app-loading-spinner>
+          </div>
+
+          <div class="policies-body" *ngIf="policiesError && !policiesLoading">
+            <app-alert-banner
+              type="warning"
+              [message]="policiesError"
+              (dismissed)="policiesError = ''"
+            ></app-alert-banner>
+          </div>
+
+          <div class="table-responsive" *ngIf="!policiesLoading">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Policy Number</th>
+                  <th>Customer</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th class="text-end">Premium</th>
+                  <th class="text-end">Sum Insured</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let policy of policies">
+                  <td>
+                    <a
+                      [routerLink]="['/policies', policy.policyId]"
+                      class="policy-link code-identifier"
+                    >
+                      {{ policy.policyNumber }}
+                    </a>
+                  </td>
+                  <td>
+                    <a
+                      [routerLink]="['/customers', policy.customerId]"
+                      class="policy-link"
+                    >
+                      {{ policy.customerName || ('Customer #' + policy.customerId) }}
+                    </a>
+                  </td>
+                  <td>{{ policy.startDate | date: 'mediumDate' }}</td>
+                  <td>{{ policy.endDate | date: 'mediumDate' }}</td>
+                  <td class="text-end tabular-nums">
+                    {{ policy.premiumAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
+                  </td>
+                  <td class="text-end tabular-nums">
+                    {{ policy.sumInsured | currency: 'USD' : 'symbol' : '1.2-2' }}
+                  </td>
+                  <td class="text-center">
+                    <app-status-badge [status]="policy.policyStatus"></app-status-badge>
+                  </td>
+                  <td class="text-end">
+                    <a
+                      [routerLink]="['/policies', policy.policyId]"
+                      class="pill-btn pill-view"
+                    >
+                      View
+                    </a>
+                  </td>
+                </tr>
+                <tr *ngIf="policies.length === 0 && !policiesError">
+                  <td colspan="8" class="text-center">
+                    <div class="empty-state">
+                      <i class="bi bi-file-earmark-x"></i>
+                      <p class="mb-0">No policies are currently associated with this product.</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </ng-container>
 
@@ -215,6 +245,48 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
       (cancelled)="!deleting && (showDeleteDialog = false)"
     ></app-confirm-dialog>
   `,
+  styles: [
+    `
+      :host { display: block; }
+      .hero-card { display: flex; flex-direction: column; gap: 0.9rem; }
+      .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+      .hero-pills { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+      .code-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.28rem 0.7rem; border-radius: 999px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.85); font-size: 0.76rem; font-weight: 700; color: #0f766e; }
+      .type-pill { display: inline-flex; align-items: center; padding: 0.28rem 0.7rem; border-radius: 999px; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.8); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: #134e4a; text-transform: uppercase; }
+      .hero-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0f766e; margin-bottom: 0.25rem; }
+      .hero-title { font-size: 1.55rem; font-weight: 700; color: #0f172a; margin: 0; line-height: 1.25; }
+      .hero-desc { color: #334155; line-height: 1.65; margin: 0; white-space: pre-line; }
+      .hero-desc.muted { color: #64748b; font-style: italic; }
+      .hero-divider { border: 0; border-top: 1px dashed rgba(15,23,42,0.12); margin: 0.15rem 0 0; }
+      .hero-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem 1rem; }
+      .pricing-card { display: flex; flex-direction: column; gap: 0.9rem; }
+      .price-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #92400e; margin-bottom: 0.2rem; }
+      .price-value { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; color: #78350f; font-variant-numeric: tabular-nums; line-height: 1.1; }
+      .price-unit { font-size: 0.76rem; color: #a16207; margin-top: 0.2rem; }
+      .availability { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 0.85rem; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.75); }
+      .avail-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #a16207; }
+      .avail-state { font-size: 0.82rem; font-weight: 600; color: #78350f; }
+      .action-stack { display: grid; gap: 0.5rem; margin-top: auto; }
+      .pill-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; width: 100%; border-radius: 999px; padding: 0.5rem 0.85rem; font-size: 0.82rem; font-weight: 600; border: 1px solid transparent; text-decoration: none; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease; }
+      .pill-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15,23,42,0.12); }
+      .pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .pill-edit { background: #4f46e5; color: #fff; }
+      .pill-warn { background: rgba(254,243,199,0.95); border-color: rgba(245,158,11,0.4); color: #92400e; }
+      .pill-ok { background: rgba(209,250,229,0.95); border-color: rgba(16,185,129,0.4); color: #065f46; }
+      .pill-del { background: rgba(254,226,226,0.9); border-color: rgba(248,113,113,0.4); color: #991b1b; }
+      .pill-view { background: rgba(255,255,255,0.8); border-color: rgba(148,163,184,0.4); color: #334155; }
+      .policies-card { overflow: hidden; }
+      .policies-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(148,163,184,0.18); }
+      .policies-head .bento-section-title { display: inline-flex; align-items: center; gap: 0.45rem; }
+      .policies-body { padding: 1rem 1.25rem; }
+      .count-pill { display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 999px; background: rgba(224,231,255,0.85); color: #3730a3; font-size: 0.74rem; font-weight: 700; }
+      .policies-card .table thead th { background: rgba(248,250,252,0.55); }
+      .policies-card .table tbody tr:hover { background: rgba(224,231,255,0.22); }
+      .policy-link { color: #4f46e5; font-weight: 600; text-decoration: none; }
+      .policy-link:hover { text-decoration: underline; }
+      .policies-card .pill-btn { width: auto; padding: 0.28rem 0.7rem; font-size: 0.78rem; }
+    `,
+  ],
 })
 export class ProductDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

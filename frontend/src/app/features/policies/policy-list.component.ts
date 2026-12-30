@@ -27,59 +27,114 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
   ],
   template: `
     <app-page-header title="Policies" subtitle="Issue, renew and track insurance policies.">
-      <a class="btn btn-primary" routerLink="/policies/new">
-        <i class="bi bi-plus-lg me-1"></i>New Policy
+      <a class="btn btn-primary rounded-pill px-3" routerLink="/policies/new">
+        <i class="bi bi-plus-lg"></i>New Policy
       </a>
     </app-page-header>
 
     <app-alert-banner type="danger" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
     <app-alert-banner type="success" [message]="successMessage" (dismissed)="successMessage = null"></app-alert-banner>
 
-    <div class="card border-0 shadow-sm mb-3">
-      <div class="card-body">
-        <div class="row g-2 align-items-end">
-          <div class="col-md-6">
-            <label class="form-label small text-uppercase text-muted fw-semibold" for="policySearch">Search</label>
-            <div class="input-group">
-              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-              <input
-                id="policySearch"
-                type="text"
-                class="form-control"
-                placeholder="Policy number, customer or product..."
-                [(ngModel)]="search"
-                (keyup.enter)="load()" />
-            </div>
+    <div class="bento-grid mb-3">
+      <div class="bento-span-3">
+        <div class="bento-card bento-card-hover bento-mint bento-kpi h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="bento-kpi-label">Active Policies</span>
+            <span class="bento-icon-chip chip-mint"><i class="bi bi-shield-check"></i></span>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small text-uppercase text-muted fw-semibold" for="statusFilter">Status</label>
-            <select id="statusFilter" class="form-select" [(ngModel)]="statusFilter" (change)="load()">
-              <option value="">All statuses</option>
-              <option *ngFor="let s of statuses" [value]="s">{{ label(s) }}</option>
-            </select>
+          <div class="bento-kpi-value tabular-nums">{{ activeCount }}</div>
+          <div class="bento-kpi-meta">
+            {{ draftCount }} draft · {{ activeShare }}% of loaded
           </div>
-          <div class="col-md-3 d-flex gap-2">
-            <button class="btn btn-outline-secondary flex-grow-1" type="button" (click)="load()">
-              <i class="bi bi-funnel me-1"></i>Apply
-            </button>
-            <button class="btn btn-outline-secondary" type="button" (click)="resetFilters()" title="Reset filters">
-              <i class="bi bi-arrow-counterclockwise"></i>
-            </button>
+        </div>
+      </div>
+
+      <div class="bento-span-3">
+        <div class="bento-card bento-card-hover bento-lavender bento-kpi h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="bento-kpi-label">Total Policies</span>
+            <span class="bento-icon-chip chip-lavender"><i class="bi bi-file-earmark-text"></i></span>
           </div>
+          <div class="bento-kpi-value tabular-nums">{{ policies.length }}</div>
+          <div class="bento-kpi-meta">
+            {{ totalClaimsCount }} linked {{ totalClaimsCount === 1 ? 'claim' : 'claims' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-span-3">
+        <div class="bento-card bento-card-hover bento-butter bento-kpi h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="bento-kpi-label">Total Sum Insured</span>
+            <span class="bento-icon-chip chip-butter"><i class="bi bi-cash-stack"></i></span>
+          </div>
+          <div class="bento-kpi-value tabular-nums">{{ totalSumInsured | currency: 'INR' : 'symbol' : '1.0-0' }}</div>
+          <div class="bento-kpi-meta tabular-nums">
+            Premium: {{ totalPremium | currency: 'INR' : 'symbol' : '1.0-0' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-span-3">
+        <div class="bento-card bento-card-hover bento-coral bento-kpi h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="bento-kpi-label">Expired / Cancelled</span>
+            <span class="bento-icon-chip chip-coral"><i class="bi bi-clock-history"></i></span>
+          </div>
+          <div class="bento-kpi-value tabular-nums">{{ expiredCancelledCount }}</div>
+          <div class="bento-kpi-meta">
+            {{ expiredCount }} exp · {{ cancelledCount }} canc · {{ renewedCount }} ren
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card bento-filter-bar mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+          <label class="detail-label d-block" for="policySearch">Search</label>
+          <div class="input-group glass-input-group">
+            <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+            <input
+              id="policySearch"
+              type="text"
+              class="form-control"
+              placeholder="Policy number, customer or product..."
+              [(ngModel)]="search"
+              (keyup.enter)="load()" />
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="detail-label d-block" for="statusFilter">Status</label>
+          <select id="statusFilter" class="form-select glass-field" [(ngModel)]="statusFilter" (change)="load()">
+            <option value="">All statuses</option>
+            <option *ngFor="let s of statuses" [value]="s">{{ label(s) }}</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button class="btn btn-primary rounded-pill flex-grow-1" type="button" (click)="load()">
+            <i class="bi bi-funnel"></i>Apply
+          </button>
+          <button class="btn btn-outline-secondary rounded-pill px-3" type="button" (click)="resetFilters()" title="Reset filters" aria-label="Reset filters">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
         </div>
       </div>
     </div>
 
     <app-loading-spinner *ngIf="loading" message="Loading policies..."></app-loading-spinner>
 
-    <div class="card border-0 shadow-sm" *ngIf="!loading">
-      <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-semibold"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Policy register</span>
-        <span class="badge text-bg-light">{{ policies.length }} shown</span>
+    <div class="bento-card bento-table-card" *ngIf="!loading">
+      <div class="bento-table-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="bento-icon-chip chip-indigo"><i class="bi bi-file-earmark-text"></i></span>
+          <h2 class="bento-section-title mb-0">Policy Register</h2>
+        </div>
+        <span class="bento-pill-tag tabular-nums">{{ policies.length }} shown</span>
       </div>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
+          <thead>
             <tr>
               <th>Policy #</th>
               <th>Customer</th>
@@ -95,47 +150,58 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
           <tbody>
             <tr *ngFor="let p of policies">
               <td>
-                <a class="fw-semibold text-decoration-none" [routerLink]="['/policies', p.policyId]">{{ p.policyNumber }}</a>
+                <a class="policy-id-pill code-identifier text-decoration-none" [routerLink]="['/policies', p.policyId]">
+                  {{ p.policyNumber }}
+                </a>
               </td>
               <td>
-                <div>{{ p.customerName || '—' }}</div>
-                <div class="small text-muted" *ngIf="p.customerCode">{{ p.customerCode }}</div>
+                <div class="fw-semibold">{{ p.customerName || '—' }}</div>
+                <div class="small text-muted code-identifier" *ngIf="p.customerCode">{{ p.customerCode }}</div>
               </td>
               <td>
-                <div>{{ p.productName || '—' }}</div>
-                <div class="small text-muted" *ngIf="p.insuranceType">{{ p.insuranceType }}</div>
+                <div class="fw-medium">{{ p.productName || '—' }}</div>
+                <span class="bento-pill-tag type-tag mt-1" *ngIf="p.insuranceType">{{ p.insuranceType }}</span>
               </td>
-              <td class="text-nowrap small">
-                {{ p.startDate | date: 'dd MMM yyyy' }}
-                <span class="text-muted">→</span>
-                {{ p.endDate | date: 'dd MMM yyyy' }}
+              <td class="text-nowrap">
+                <span class="validity-pill tabular-nums">
+                  {{ p.startDate | date: 'dd MMM yyyy' }}
+                  <span class="text-muted mx-1">→</span>
+                  {{ p.endDate | date: 'dd MMM yyyy' }}
+                </span>
               </td>
-              <td class="text-end money">{{ p.premiumAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
-              <td class="text-end money">{{ p.sumInsured | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+              <td class="text-end tabular-nums text-nowrap fw-medium">{{ p.premiumAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+              <td class="text-end tabular-nums text-nowrap fw-semibold">{{ p.sumInsured | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
               <td><app-status-badge [status]="p.policyStatus"></app-status-badge></td>
               <td class="text-center">
                 <span
-                  class="badge"
-                  [class.text-bg-secondary]="(p.claimCount || 0) === 0"
-                  [class.text-bg-info]="(p.claimCount || 0) > 0">{{ p.claimCount || 0 }}</span>
+                  class="badge rounded-pill tabular-nums"
+                  [class.badge-soft-secondary]="(p.claimCount || 0) === 0"
+                  [class.badge-soft-info]="(p.claimCount || 0) > 0">{{ p.claimCount || 0 }}</span>
               </td>
               <td class="text-end text-nowrap">
-                <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/policies', p.policyId]" title="View policy" aria-label="View policy">
-                  <i class="bi bi-eye"></i>
-                </a>
-                <a class="btn btn-sm btn-outline-primary me-1" [routerLink]="['/policies', p.policyId, 'edit']" title="Edit policy" aria-label="Edit policy">
-                  <i class="bi bi-pencil"></i>
-                </a>
-                <button class="btn btn-sm btn-outline-danger" type="button" (click)="confirmDelete(p)" title="Delete policy" aria-label="Delete policy">
-                  <i class="bi bi-trash"></i>
-                </button>
+                <div class="d-inline-flex gap-1">
+                  <a class="btn btn-sm btn-outline-secondary rounded-pill action-pill" [routerLink]="['/policies', p.policyId]" title="View policy" aria-label="View policy">
+                    <i class="bi bi-eye"></i><span>View</span>
+                  </a>
+                  <a class="btn btn-sm btn-outline-primary rounded-pill action-pill" [routerLink]="['/policies', p.policyId, 'edit']" title="Edit policy" aria-label="Edit policy">
+                    <i class="bi bi-pencil"></i><span>Edit</span>
+                  </a>
+                  <button class="btn btn-sm btn-outline-danger rounded-pill action-pill" type="button" (click)="confirmDelete(p)" title="Delete policy" aria-label="Delete policy">
+                    <i class="bi bi-trash"></i><span>Delete</span>
+                  </button>
+                </div>
               </td>
             </tr>
             <tr *ngIf="!policies.length">
-              <td colspan="9" class="text-center text-muted py-5">
-                <i class="bi bi-file-earmark-text fs-3 d-block mb-2"></i>
-                No policies found.
-                <a routerLink="/policies/new">Create the first policy</a>.
+              <td colspan="9" class="p-0">
+                <div class="empty-state">
+                  <i class="bi bi-file-earmark-text"></i>
+                  <div class="fw-semibold text-dark mb-1">No policies found</div>
+                  <div class="small">
+                    Try adjusting your filters or
+                    <a routerLink="/policies/new">create the first policy</a>.
+                  </div>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -158,13 +224,60 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
       :host {
         display: block;
       }
-      .money {
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
+      .bento-table-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
       }
-      .table > :not(caption) > * > * {
-        padding-top: 0.7rem;
-        padding-bottom: 0.7rem;
+      .glass-input-group .input-group-text,
+      .glass-input-group .form-control,
+      .glass-field {
+        background: rgba(255, 255, 255, 0.72);
+        border-color: rgba(15, 23, 42, 0.1);
+      }
+      .glass-input-group .input-group-text {
+        border-right: 0;
+        border-radius: 999px 0 0 999px;
+      }
+      .glass-input-group .form-control {
+        border-left: 0;
+        border-radius: 0 999px 999px 0;
+      }
+      .glass-field {
+        border-radius: 999px;
+      }
+      .policy-id-pill {
+        display: inline-block;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(79, 70, 229, 0.09);
+        color: #3730a3;
+        font-weight: 600;
+        transition: background-color 0.15s ease;
+      }
+      .policy-id-pill:hover {
+        background: rgba(79, 70, 229, 0.16);
+      }
+      .type-tag {
+        font-size: 0.68rem;
+        padding: 0.15rem 0.5rem;
+      }
+      .validity-pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(241, 245, 249, 0.85);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        color: #334155;
+      }
+      .action-pill {
+        padding: 0.25rem 0.625rem;
+        font-size: 0.78rem;
+      }
+      @media (max-width: 1200px) {
+        .action-pill span {
+          display: none;
+        }
       }
     `
   ]
@@ -262,5 +375,45 @@ export class PolicyListComponent implements OnInit {
 
   label(value: string): string {
     return value.replace(/_/g, ' ');
+  }
+
+  get activeCount(): number {
+    return this.policies.filter((p) => p.policyStatus === 'ACTIVE').length;
+  }
+
+  get draftCount(): number {
+    return this.policies.filter((p) => p.policyStatus === 'DRAFT').length;
+  }
+
+  get expiredCount(): number {
+    return this.policies.filter((p) => p.policyStatus === 'EXPIRED').length;
+  }
+
+  get cancelledCount(): number {
+    return this.policies.filter((p) => p.policyStatus === 'CANCELLED').length;
+  }
+
+  get renewedCount(): number {
+    return this.policies.filter((p) => p.policyStatus === 'RENEWED').length;
+  }
+
+  get expiredCancelledCount(): number {
+    return this.expiredCount + this.cancelledCount;
+  }
+
+  get activeShare(): number {
+    return this.policies.length ? Math.round((this.activeCount / this.policies.length) * 100) : 0;
+  }
+
+  get totalClaimsCount(): number {
+    return this.policies.reduce((sum, p) => sum + (p.claimCount || 0), 0);
+  }
+
+  get totalSumInsured(): number {
+    return this.policies.reduce((sum, p) => sum + (Number(p.sumInsured) || 0), 0);
+  }
+
+  get totalPremium(): number {
+    return this.policies.reduce((sum, p) => sum + (Number(p.premiumAmount) || 0), 0);
   }
 }

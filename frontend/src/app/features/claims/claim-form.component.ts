@@ -77,23 +77,11 @@ const approvedAmountValidator: ValidatorFn = (control: AbstractControl): Validat
     <app-loading-spinner *ngIf="loading" message="Loading claim form..."></app-loading-spinner>
 
     <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="row g-3">
-        <div class="col-lg-8">
-          <div class="alert alert-info" *ngIf="selectedPolicy as p">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-              <div>
-                <div class="fw-semibold">
-                  <i class="bi bi-info-circle me-1"></i>Selected policy {{ p.policyNumber }}
-                </div>
-                <div class="small mt-1">
-                  Validity {{ p.startDate | date: 'dd MMM yyyy' }} –
-                  {{ p.endDate | date: 'dd MMM yyyy' }} ·
-                  Sum insured {{ p.sumInsured | currency: 'INR' : 'symbol' : '1.2-2' }} ·
-                  Customer {{ p.customerName || '—' }}
-                </div>
-              </div>
-              <app-status-badge [status]="p.policyStatus"></app-status-badge>
-            </div>
+      <div class="bento-grid">
+        <div class="bento-card bento-span-8">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <span class="bento-section-title"><i class="bi bi-shield-exclamation me-2"></i>Claim details</span>
+            <span class="bento-pill-tag">{{ isEdit ? 'Editing existing claim' : 'New claim registration' }}</span>
           </div>
 
           <div class="alert alert-warning d-flex gap-2 align-items-start" *ngIf="incidentOutsidePolicy">
@@ -108,158 +96,168 @@ const approvedAmountValidator: ValidatorFn = (control: AbstractControl): Validat
             </div>
           </div>
 
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-shield-exclamation me-2 text-primary"></i>Claim details
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="claimNumber">Claim number <span class="text-danger">*</span></label>
+              <input
+                id="claimNumber"
+                type="text"
+                class="form-control"
+                formControlName="claimNumber"
+                placeholder="e.g. CLM-2026-0001"
+                [class.is-invalid]="isInvalid('claimNumber')" />
+              <div class="invalid-feedback" *ngIf="errorFor('claimNumber') as msg">{{ msg }}</div>
             </div>
-            <div class="card-body">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label" for="claimNumber">Claim number <span class="text-danger">*</span></label>
-                  <input
-                    id="claimNumber"
-                    type="text"
-                    class="form-control"
-                    formControlName="claimNumber"
-                    placeholder="e.g. CLM-2026-0001"
-                    [class.is-invalid]="isInvalid('claimNumber')" />
-                  <div class="invalid-feedback" *ngIf="errorFor('claimNumber') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="policyId">Policy <span class="text-danger">*</span></label>
-                  <select
-                    id="policyId"
-                    class="form-select"
-                    formControlName="policyId"
-                    [class.is-invalid]="isInvalid('policyId')">
-                    <option [ngValue]="null">Select a policy</option>
-                    <option *ngFor="let p of policies" [ngValue]="p.policyId">
-                      {{ p.policyNumber }} — {{ p.customerName || 'Unknown customer' }} ({{ p.policyStatus }})
-                    </option>
-                  </select>
-                  <div class="invalid-feedback" *ngIf="errorFor('policyId') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="incidentDate">Incident date <span class="text-danger">*</span></label>
-                  <input
-                    id="incidentDate"
-                    type="date"
-                    class="form-control"
-                    formControlName="incidentDate"
-                    [class.is-invalid]="isInvalid('incidentDate')"
-                    [class.border-warning]="incidentOutsidePolicy" />
-                  <div class="invalid-feedback" *ngIf="errorFor('incidentDate') as msg">{{ msg }}</div>
-                  <div class="form-text text-warning" *ngIf="incidentOutsidePolicy && !errorFor('incidentDate')">
-                    Outside the selected policy validity window.
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="claimDate">Claim date <span class="text-danger">*</span></label>
-                  <input
-                    id="claimDate"
-                    type="date"
-                    class="form-control"
-                    formControlName="claimDate"
-                    [class.is-invalid]="isInvalid('claimDate') || claimDateError" />
-                  <div class="invalid-feedback" *ngIf="errorFor('claimDate') as msg">{{ msg }}</div>
-                  <div class="invalid-feedback d-block" *ngIf="claimDateError">
-                    Claim date must be on or after the incident date.
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="claimedAmount">Claimed amount <span class="text-danger">*</span></label>
-                  <div class="input-group has-validation">
-                    <span class="input-group-text">₹</span>
-                    <input
-                      id="claimedAmount"
-                      type="number"
-                      class="form-control"
-                      step="0.01"
-                      min="0.01"
-                      placeholder="0.00"
-                      formControlName="claimedAmount"
-                      [class.is-invalid]="isInvalid('claimedAmount')" />
-                  </div>
-                  <div class="invalid-feedback d-block" *ngIf="errorFor('claimedAmount') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="approvedAmount">Approved amount</label>
-                  <div class="input-group has-validation">
-                    <span class="input-group-text">₹</span>
-                    <input
-                      id="approvedAmount"
-                      type="number"
-                      class="form-control"
-                      step="0.01"
-                      min="0"
-                      placeholder="Optional"
-                      formControlName="approvedAmount"
-                      [class.is-invalid]="isInvalid('approvedAmount') || approvedAmountError" />
-                  </div>
-                  <div class="invalid-feedback" *ngIf="errorFor('approvedAmount') as msg">{{ msg }}</div>
-                  <div class="invalid-feedback d-block" *ngIf="approvedAmountError">
-                    Approved amount cannot exceed the claimed amount.
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="claimStatus">Claim status <span class="text-danger">*</span></label>
-                  <select
-                    id="claimStatus"
-                    class="form-select"
-                    formControlName="claimStatus"
-                    [class.is-invalid]="isInvalid('claimStatus')">
-                    <option *ngFor="let s of statuses" [ngValue]="s">{{ label(s) }}</option>
-                  </select>
-                  <div class="invalid-feedback" *ngIf="errorFor('claimStatus') as msg">{{ msg }}</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="remarks">Remarks</label>
-                  <textarea
-                    id="remarks"
-                    class="form-control"
-                    rows="3"
-                    maxlength="500"
-                    formControlName="remarks"
-                    placeholder="Optional notes about the claim"
-                    [class.is-invalid]="isInvalid('remarks')"></textarea>
-                  <div class="invalid-feedback" *ngIf="errorFor('remarks') as msg">{{ msg }}</div>
-                  <div class="form-text text-end">{{ form.get('remarks')?.value?.length || 0 }}/500</div>
-                </div>
+            <div class="col-md-6">
+              <label class="form-label" for="policyId">Policy <span class="text-danger">*</span></label>
+              <select
+                id="policyId"
+                class="form-select"
+                formControlName="policyId"
+                [class.is-invalid]="isInvalid('policyId')">
+                <option [ngValue]="null">Select a policy</option>
+                <option *ngFor="let p of policies" [ngValue]="p.policyId">
+                  {{ p.policyNumber }} — {{ p.customerName || 'Unknown customer' }} ({{ p.policyStatus }})
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="errorFor('policyId') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="incidentDate">Incident date <span class="text-danger">*</span></label>
+              <input
+                id="incidentDate"
+                type="date"
+                class="form-control"
+                formControlName="incidentDate"
+                [class.is-invalid]="isInvalid('incidentDate')"
+                [class.border-warning]="incidentOutsidePolicy" />
+              <div class="invalid-feedback" *ngIf="errorFor('incidentDate') as msg">{{ msg }}</div>
+              <div class="form-text text-warning" *ngIf="incidentOutsidePolicy && !errorFor('incidentDate')">
+                Outside the selected policy validity window.
               </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="claimDate">Claim date <span class="text-danger">*</span></label>
+              <input
+                id="claimDate"
+                type="date"
+                class="form-control"
+                formControlName="claimDate"
+                [class.is-invalid]="isInvalid('claimDate') || claimDateError" />
+              <div class="invalid-feedback" *ngIf="errorFor('claimDate') as msg">{{ msg }}</div>
+              <div class="invalid-feedback d-block" *ngIf="claimDateError">
+                Claim date must be on or after the incident date.
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="claimedAmount">Claimed amount <span class="text-danger">*</span></label>
+              <div class="input-group has-validation">
+                <span class="input-group-text">₹</span>
+                <input
+                  id="claimedAmount"
+                  type="number"
+                  class="form-control"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0.00"
+                  formControlName="claimedAmount"
+                  [class.is-invalid]="isInvalid('claimedAmount')" />
+              </div>
+              <div class="invalid-feedback d-block" *ngIf="errorFor('claimedAmount') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="approvedAmount">Approved amount</label>
+              <div class="input-group has-validation">
+                <span class="input-group-text">₹</span>
+                <input
+                  id="approvedAmount"
+                  type="number"
+                  class="form-control"
+                  step="0.01"
+                  min="0"
+                  placeholder="Optional"
+                  formControlName="approvedAmount"
+                  [class.is-invalid]="isInvalid('approvedAmount') || approvedAmountError" />
+              </div>
+              <div class="invalid-feedback" *ngIf="errorFor('approvedAmount') as msg">{{ msg }}</div>
+              <div class="invalid-feedback d-block" *ngIf="approvedAmountError">
+                Approved amount cannot exceed the claimed amount.
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="claimStatus">Claim status <span class="text-danger">*</span></label>
+              <select
+                id="claimStatus"
+                class="form-select"
+                formControlName="claimStatus"
+                [class.is-invalid]="isInvalid('claimStatus')">
+                <option *ngFor="let s of statuses" [ngValue]="s">{{ label(s) }}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="errorFor('claimStatus') as msg">{{ msg }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="remarks">Remarks</label>
+              <textarea
+                id="remarks"
+                class="form-control"
+                rows="3"
+                maxlength="500"
+                formControlName="remarks"
+                placeholder="Optional notes about the claim"
+                [class.is-invalid]="isInvalid('remarks')"></textarea>
+              <div class="invalid-feedback" *ngIf="errorFor('remarks') as msg">{{ msg }}</div>
+              <div class="form-text text-end">{{ form.get('remarks')?.value?.length || 0 }}/500</div>
             </div>
           </div>
         </div>
 
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm mb-3" *ngIf="selectedPolicy as p">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-file-earmark-text me-2 text-primary"></i>Policy context
+        <div class="bento-span-4 side-stack">
+          <div class="bento-card bento-butter">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <span class="bento-section-title"><i class="bi bi-file-earmark-text me-2"></i>Policy Validity &amp; Claim Rules</span>
             </div>
-            <div class="card-body small">
-              <dl class="row mb-0">
-                <dt class="col-5 text-muted fw-normal">Policy</dt>
-                <dd class="col-7 fw-semibold">{{ p.policyNumber }}</dd>
-                <dt class="col-5 text-muted fw-normal">Status</dt>
-                <dd class="col-7"><app-status-badge [status]="p.policyStatus"></app-status-badge></dd>
-                <dt class="col-5 text-muted fw-normal">Validity</dt>
-                <dd class="col-7">
+
+            <div *ngIf="selectedPolicy as p">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <span class="bento-pill-tag code-identifier">{{ p.policyNumber }}</span>
+                <app-status-badge [status]="p.policyStatus"></app-status-badge>
+              </div>
+
+              <div class="validity-window mb-3">
+                <div class="detail-label">Coverage window</div>
+                <div class="detail-value tabular-nums">
                   {{ p.startDate | date: 'dd MMM yyyy' }} – {{ p.endDate | date: 'dd MMM yyyy' }}
-                </dd>
-                <dt class="col-5 text-muted fw-normal">Sum insured</dt>
-                <dd class="col-7 money">{{ p.sumInsured | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
-              </dl>
-              <a class="btn btn-sm btn-outline-secondary w-100 mt-3" [routerLink]="['/policies', p.policyId]">
+                </div>
+                <div class="small text-muted mt-1" *ngIf="incidentOutsidePolicy">
+                  <i class="bi bi-exclamation-triangle-fill me-1 text-warning"></i>
+                  The chosen incident date is outside this window.
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="detail-label">Sum insured cap</div>
+                  <div class="detail-value tabular-nums">{{ p.sumInsured | currency: 'INR' : 'symbol' : '1.2-2' }}</div>
+                </div>
+                <div class="col-6">
+                  <div class="detail-label">Customer</div>
+                  <div class="detail-value">{{ p.customerName || '—' }}</div>
+                </div>
+              </div>
+
+              <a class="btn btn-sm btn-outline-secondary w-100" [routerLink]="['/policies', p.policyId]">
                 View policy
               </a>
             </div>
-          </div>
 
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold">
-              <i class="bi bi-lightbulb me-2 text-warning"></i>Claim guidance
+            <div class="empty-state py-3" *ngIf="!selectedPolicy">
+              <i class="bi bi-file-earmark-text"></i>
+              Select a policy to review its coverage window and sum insured cap.
             </div>
-            <div class="card-body small text-muted">
-              <ul class="mb-0 ps-3">
+
+            <div class="rules-box mt-3">
+              <div class="detail-label mb-2">Claim guidance</div>
+              <ul class="mb-0 ps-3 small text-muted">
                 <li class="mb-1">The incident must occur within the selected policy's validity window.</li>
                 <li class="mb-1">Claim date cannot be before the incident date.</li>
                 <li class="mb-1">Approved amount is optional but cannot exceed the claimed amount.</li>
@@ -284,8 +282,27 @@ const approvedAmountValidator: ValidatorFn = (control: AbstractControl): Validat
       :host {
         display: block;
       }
-      .money {
-        font-variant-numeric: tabular-nums;
+      .bento-card .form-control,
+      .bento-card .form-select {
+        background-color: rgba(255, 255, 255, 0.74);
+      }
+      .bento-card .input-group-text {
+        background-color: rgba(255, 255, 255, 0.62);
+      }
+      .validity-window {
+        background: rgba(255, 255, 255, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 0.85rem;
+        padding: 0.85rem 1rem;
+      }
+      .rules-box {
+        padding-top: 0.85rem;
+        border-top: 1px dashed rgba(148, 163, 184, 0.4);
+      }
+      .side-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
       }
     `
   ]

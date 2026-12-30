@@ -66,8 +66,18 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
       message="Loading customer details..."
     ></app-loading-spinner>
 
-    <div class="card border-0 shadow-sm" *ngIf="!loading">
-      <div class="card-body p-4">
+    <div class="bento-grid" *ngIf="!loading">
+      <section class="bento-card bento-span-8">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="bento-section-title mb-0">
+            <i class="bi bi-person-lines-fill me-2"></i>
+            {{ isEditMode ? 'Customer Details' : 'New Customer Details' }}
+          </h5>
+          <span class="bento-icon-chip chip-lavender" aria-hidden="true">
+            <i class="bi bi-pencil-square"></i>
+          </span>
+        </div>
+
         <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
           <div class="row g-3">
             <div class="col-md-4">
@@ -77,7 +87,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
               <input
                 id="customerCode"
                 type="text"
-                class="form-control"
+                class="form-control glass-input code-identifier"
                 [class.is-invalid]="hasError('customerCode')"
                 formControlName="customerCode"
                 placeholder="e.g. CUST-1001"
@@ -95,7 +105,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
               <input
                 id="fullName"
                 type="text"
-                class="form-control"
+                class="form-control glass-input"
                 [class.is-invalid]="hasError('fullName')"
                 formControlName="fullName"
                 placeholder="e.g. Priya Sharma"
@@ -113,7 +123,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
               <input
                 id="dateOfBirth"
                 type="date"
-                class="form-control"
+                class="form-control glass-input"
                 [class.is-invalid]="hasError('dateOfBirth')"
                 formControlName="dateOfBirth"
                 [max]="maxDob"
@@ -130,7 +140,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
               <input
                 id="phone"
                 type="tel"
-                class="form-control"
+                class="form-control glass-input"
                 [class.is-invalid]="hasError('phone')"
                 formControlName="phone"
                 placeholder="+1 (555) 234-5678"
@@ -148,7 +158,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
               <input
                 id="email"
                 type="email"
-                class="form-control"
+                class="form-control glass-input"
                 [class.is-invalid]="hasError('email')"
                 formControlName="email"
                 placeholder="priya.sharma@example.com"
@@ -165,7 +175,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
               <textarea
                 id="address"
                 rows="3"
-                class="form-control"
+                class="form-control glass-input"
                 [class.is-invalid]="hasError('address')"
                 formControlName="address"
                 placeholder="Street address, city, state, postal code"
@@ -175,23 +185,23 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
                 <div class="text-danger small" *ngIf="getFieldError('address') as err">
                   {{ err }}
                 </div>
-                <span class="text-muted small ms-auto">
+                <span class="text-muted small ms-auto tabular-nums">
                   {{ (form.get('address')?.value || '').length }}/300
                 </span>
               </div>
             </div>
           </div>
 
-          <hr class="my-4" />
+          <hr class="form-divider" />
 
-          <div class="d-flex justify-content-end gap-2">
+          <div class="d-flex flex-wrap justify-content-end gap-2">
             <a
               [routerLink]="isEditMode && customerId ? ['/customers', customerId] : ['/customers']"
-              class="btn btn-outline-secondary"
+              class="btn btn-outline-secondary rounded-pill"
             >
               Cancel
             </a>
-            <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            <button type="submit" class="btn btn-primary rounded-pill" [disabled]="submitting">
               <span
                 *ngIf="submitting"
                 class="spinner-border spinner-border-sm me-2"
@@ -202,9 +212,165 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
             </button>
           </div>
         </form>
-      </div>
+      </section>
+
+      <aside class="bento-card bento-mint bento-span-4 helper-card">
+        <h5 class="bento-section-title">
+          <i class="bi bi-lightbulb me-2"></i>Customer Record Guidelines
+        </h5>
+        <ul class="guideline-list">
+          <li>
+            <span class="guide-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Customer Code</strong>
+              Unique identifier, up to 30 characters (e.g. CUST-1001).
+            </div>
+          </li>
+          <li>
+            <span class="guide-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Full Name</strong>
+              2 to 120 characters, as it should appear on policy documents.
+            </div>
+          </li>
+          <li>
+            <span class="guide-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Email &amp; Phone</strong>
+              Valid email address; phone uses 7–25 digits, +, -, (), or spaces.
+            </div>
+          </li>
+          <li>
+            <span class="guide-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Date of Birth</strong>
+              Must be a valid date strictly in the past.
+            </div>
+          </li>
+        </ul>
+
+        <div class="preview-box">
+          <div class="detail-label mb-2">Live Record Preview</div>
+          <div class="mb-1">
+            <span class="preview-code code-identifier">
+              {{ form.get('customerCode')?.value || 'CUST-0000' }}
+            </span>
+          </div>
+          <div class="preview-name">
+            {{ form.get('fullName')?.value || 'Customer full name' }}
+          </div>
+          <div class="preview-line">
+            <i class="bi bi-cake2"></i>
+            <span>{{ form.get('dateOfBirth')?.value || 'Date of birth' }}</span>
+          </div>
+          <div class="preview-line">
+            <i class="bi bi-telephone"></i>
+            <span>{{ form.get('phone')?.value || 'Phone number' }}</span>
+          </div>
+          <div class="preview-line">
+            <i class="bi bi-envelope"></i>
+            <span>{{ form.get('email')?.value || 'email@example.com' }}</span>
+          </div>
+          <div class="preview-line">
+            <i class="bi bi-geo-alt"></i>
+            <span>{{ form.get('address')?.value || 'Street address, city, state, postal code' }}</span>
+          </div>
+        </div>
+      </aside>
     </div>
   `,
+  styles: [
+    `
+      :host { display: block; }
+      .form-control.glass-input {
+        border-radius: 0.75rem;
+        border: 1px solid rgba(154, 166, 200, 0.45);
+        background: rgba(255, 255, 255, 0.72);
+        padding: 0.55rem 0.85rem;
+        font-size: 0.875rem;
+        color: #2b2350;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+      .form-control.glass-input:focus {
+        background: #ffffff;
+        border-color: #8b7cf6;
+        box-shadow: 0 0 0 0.22rem rgba(139, 124, 246, 0.18);
+      }
+      .form-control.glass-input.is-invalid {
+        border-color: #e0668a;
+      }
+      .form-control.glass-input.is-invalid:focus {
+        border-color: #e0668a;
+        box-shadow: 0 0 0 0.22rem rgba(224, 102, 138, 0.18);
+      }
+      .form-divider {
+        border: 0;
+        border-top: 1px dashed rgba(146, 160, 200, 0.45);
+        margin: 1.25rem 0;
+      }
+      .guideline-list {
+        list-style: none;
+        margin: 0 0 1rem;
+        padding: 0;
+        display: grid;
+        gap: 0.65rem;
+      }
+      .guideline-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.55rem;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: #34406b;
+      }
+      .guideline-list strong {
+        display: block;
+        font-size: 0.78rem;
+        color: #1f2a52;
+      }
+      .guide-dot {
+        flex: 0 0 auto;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-top: 0.34rem;
+        border-radius: 50%;
+        background: #6ec7a4;
+        box-shadow: 0 0 0 3px rgba(110, 199, 164, 0.22);
+      }
+      .preview-box {
+        border-radius: 0.9rem;
+        padding: 0.9rem 1rem;
+        background: rgba(255, 255, 255, 0.66);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+      .preview-code {
+        display: inline-block;
+        padding: 0.18rem 0.55rem;
+        border-radius: 999px;
+        background: rgba(214, 240, 227, 0.85);
+        color: #1e6b54;
+      }
+      .preview-name {
+        font-weight: 700;
+        color: #223058;
+        margin-bottom: 0.4rem;
+      }
+      .preview-line {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        color: #4c5a86;
+        margin-bottom: 0.25rem;
+        word-break: break-word;
+      }
+      .preview-line i {
+        margin-top: 0.1rem;
+        color: #5e9c84;
+      }
+    `,
+  ],
 })
 export class CustomerFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
